@@ -27,7 +27,7 @@ window.PORTFOLIO_CONFIG = {
   // 社媒链接：顺序 = 展示顺序；url 留空或删除该条目即不展示
   socials: [
     { label: "GitHub",   url: "https://github.com/youxin484" },
-    { label: "Bilibili", url: "" },
+    { label: "Bilibili", url: "https://space.bilibili.com/26684524" },
     { label: "YouTube",  url: "" },
     { label: "X",        url: "" },
   ],
