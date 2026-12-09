@@ -34,6 +34,66 @@ window.PORTFOLIO_CONFIG = {
 };
 
 window.PORTFOLIO_WORKS = [
+  // ---------- 视频 · 《图灵之恋》 ----------
+  {
+    id: "2026-12-06-turing-love",
+    type: "video",
+    title: "《图灵之恋》",
+    description: "以 AI 与人的关系为题的短片，全流程工作流化生产，从分镜到成片由流水线驱动。",
+    date: "2026-12-06",
+    cover: "assets/covers/work-turing.jpg",
+    tags: ["短片", "AI 影像", "工作流"],
+    tools: ["Gemini", "Claude", "DeepSeek", "After Effects"],
+    videoType: "mp4",
+    videoUrl: "assets/videos/turing-love.mp4",
+    duration: "03:41",
+  },
+
+  // ---------- 视频 · 《ダダダダ天使》DeepSeek 娘 MV 二创 ----------
+  {
+    id: "2026-11-29-dadadada-tenshi",
+    type: "video",
+    title: "《ダダダダ天使》DeepSeek 娘 × AI 模型拟人团",
+    description: "把原版 MV 的角色整组换成 DeepSeek 娘与 AI 模型拟人团：静态差分立绘重绘 + 原片时间轴逆向，字幕锐利、BPM 卡点零偏移。",
+    date: "2026-11-29",
+    cover: "assets/covers/work-dadadada.jpg",
+    tags: ["MV 二创", "角色重绘", "卡点"],
+    tools: ["After Effects", "DeepSeek", "Codex 绘图"],
+    videoType: "mp4",
+    videoUrl: "assets/videos/dadadada.mp4",
+    duration: "03:39",
+  },
+
+  // ---------- 视频 · 大肥鱼小剧场 S01 ----------
+  {
+    id: "2026-11-16-fish-lunch-battle",
+    type: "video",
+    title: "《大肥鱼的午饭保卫战》· AI 娘小剧场 S01",
+    description: "AI 动画小剧场第一集，围绕一条蓝色大肥鱼的午饭展开的短篇故事。",
+    date: "2026-11-16",
+    cover: "assets/covers/work-fish-s01.jpg",
+    tags: ["AI 动画", "小剧场", "短篇"],
+    tools: ["AI 视频生成", "配音合成", "剪辑"],
+    videoType: "mp4",
+    videoUrl: "assets/videos/fish-s01.mp4",
+    duration: "00:29",
+  },
+
+  // ---------- 视频 · 大肥鱼小剧场 S12 ----------
+  {
+    id: "2026-11-16-fish-cloud-canteen",
+    type: "video",
+    title: "《云端食堂：大肥鱼 vs 龙娘》· AI 娘小剧场 S12",
+    description: "小剧场第十二集，云端食堂里的正面交锋。",
+    date: "2026-11-16",
+    cover: "assets/covers/work-fish-s12.jpg",
+    tags: ["AI 动画", "小剧场", "短篇"],
+    tools: ["AI 视频生成", "配音合成", "剪辑"],
+    videoType: "mp4",
+    videoUrl: "assets/videos/fish-s12.mp4",
+    duration: "00:29",
+  },
+
   /* ===================== 单条模板（复制后粘贴到数组最前面） =====================
   {
     // ---------- 通用字段 ----------
