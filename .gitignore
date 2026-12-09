@@ -1,0 +1,43 @@
+# ---- 操作系统 ----
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---- 编辑器 / IDE ----
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.swp
+*.swo
+*~
+
+# ---- 临时文件 / 日志 ----
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+temp/
+tmp/
+.tmp/
+
+# ---- 依赖 / 构建（本项目零构建，仅作保险）----
+node_modules/
+dist/
+build/
+.cache/
+
+# ---- 本地环境文件 ----
+.env
+.env.*
+*.local
+_selftest.html

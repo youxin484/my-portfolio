@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Video cover placeholder 02">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#101014"/>
+      <stop offset="1" stop-color="#17171D"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8FE3F0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#8FE3F0" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <g transform="translate(900 0)">
+    <rect x="0"   y="520" width="70" height="180" fill="url(#b)"/>
+    <rect x="100" y="430" width="70" height="270" fill="url(#b)"/>
+    <rect x="200" y="350" width="70" height="350" fill="url(#b)"/>
+    <rect x="300" y="260" width="70" height="440" fill="url(#b)"/>
+    <rect x="400" y="330" width="70" height="370" fill="url(#b)"/>
+    <rect x="500" y="410" width="70" height="290" fill="url(#b)"/>
+  </g>
+  <path d="M900 700h480" stroke="#F4F4F6" stroke-opacity="0.15" stroke-width="2"/>
+  <rect x="120" y="372" width="56" height="3" fill="#8FE3F0"/>
+  <text x="120" y="452" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="68" font-weight="600" fill="#F4F4F6" letter-spacing="2">VIDEO 02</text>
+  <text x="120" y="502" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="26" fill="#8A8A98" letter-spacing="5">PORTFOLIO COVER · 16:9</text>
+</svg>

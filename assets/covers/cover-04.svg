@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Project cover placeholder 04">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121217"/>
+      <stop offset="1" stop-color="#0B0B0F"/>
+    </linearGradient>
+    <linearGradient id="p" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FE3F0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#8FE3F0" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <g transform="translate(820 120)">
+    <polygon points="340,0 680,196 340,392 0,196" fill="url(#p)"/>
+    <polygon points="340,0 680,196 340,392 0,196" fill="none" stroke="#F4F4F6" stroke-opacity="0.18" stroke-width="2"/>
+    <polyline points="170,98 510,294" fill="none" stroke="#F4F4F6" stroke-opacity="0.12" stroke-width="2"/>
+    <polyline points="510,98 170,294" fill="none" stroke="#F4F4F6" stroke-opacity="0.12" stroke-width="2"/>
+    <circle cx="340" cy="0" r="8" fill="#8FE3F0"/>
+    <circle cx="680" cy="196" r="8" fill="#F4F4F6" fill-opacity="0.6"/>
+    <circle cx="340" cy="392" r="8" fill="#8FE3F0"/>
+    <circle cx="0" cy="196" r="8" fill="#F4F4F6" fill-opacity="0.6"/>
+  </g>
+  <rect x="120" y="372" width="56" height="3" fill="#8FE3F0"/>
+  <text x="120" y="452" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="68" font-weight="600" fill="#F4F4F6" letter-spacing="2">PROJECT 04</text>
+  <text x="120" y="502" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="26" fill="#8A8A98" letter-spacing="5">PORTFOLIO COVER · 16:9</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Project screenshot placeholder 02">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121217"/>
+      <stop offset="1" stop-color="#0D0D11"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect x="120" y="150" width="1360" height="600" rx="16" fill="#111115" stroke="#F4F4F6" stroke-opacity="0.10"/>
+  <rect x="120" y="150" width="1360" height="52" rx="16" fill="#18181E"/>
+  <rect x="120" y="188" width="1360" height="14" fill="#18181E"/>
+  <circle cx="152" cy="176" r="7" fill="#F4F4F6" fill-opacity="0.25"/>
+  <circle cx="176" cy="176" r="7" fill="#F4F4F6" fill-opacity="0.25"/>
+  <circle cx="200" cy="176" r="7" fill="#F4F4F6" fill-opacity="0.25"/>
+  <rect x="1240" y="166" width="200" height="20" rx="10" fill="#8FE3F0" fill-opacity="0.18"/>
+  <g fill="#F4F4F6" fill-opacity="0.16">
+    <rect x="164" y="248" width="520" height="16" rx="8"/>
+    <rect x="164" y="284" width="380" height="16" rx="8"/>
+  </g>
+  <g fill="#F4F4F6" fill-opacity="0.10">
+    <rect x="164" y="346" width="1288" height="56" rx="10"/>
+    <rect x="164" y="418" width="1288" height="56" rx="10"/>
+    <rect x="164" y="490" width="1288" height="56" rx="10"/>
+    <rect x="164" y="562" width="1288" height="56" rx="10"/>
+  </g>
+  <g fill="#8FE3F0">
+    <rect x="188" y="368" width="72" height="12" rx="6"/>
+    <rect x="188" y="440" width="48" height="12" rx="6"/>
+    <rect x="188" y="512" width="96" height="12" rx="6"/>
+    <rect x="188" y="584" width="60" height="12" rx="6"/>
+  </g>
+  <g fill="#F4F4F6" fill-opacity="0.22">
+    <rect x="300" y="368" width="260" height="12" rx="6"/>
+    <rect x="300" y="440" width="200" height="12" rx="6"/>
+    <rect x="300" y="512" width="300" height="12" rx="6"/>
+    <rect x="300" y="584" width="180" height="12" rx="6"/>
+  </g>
+  <circle cx="1396" cy="374" r="8" fill="#8FE3F0"/>
+  <circle cx="1396" cy="446" r="8" fill="#F4F4F6" fill-opacity="0.3"/>
+  <circle cx="1396" cy="518" r="8" fill="#8FE3F0"/>
+  <circle cx="1396" cy="590" r="8" fill="#F4F4F6" fill-opacity="0.3"/>
+  <text x="120" y="860" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="22" fill="#8A8A98" letter-spacing="4">SCREENSHOT PLACEHOLDER · 16:9</text>
+</svg>
