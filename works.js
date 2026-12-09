@@ -19,17 +19,17 @@ window.PORTFOLIO_CONFIG = {
   role: "影像创作者 · 独立开发者",
 
   // 简介：显示在首页简介区，空行（两个换行）分段
-  bio: "这里收录我的视频作品与自制项目。\n从短片拍摄、后期调色，到独立开发的效率工具，所有作品都会第一时间更新在这里。\n如果你对某个作品感兴趣，欢迎通过邮件联系我。",
+  bio: "这里收录我的视频作品与自制项目。\n从短片拍摄、后期调色，到独立开发的效率工具，所有作品都会第一时间更新在这里。\n如果你对某个作品感兴趣，欢迎在 GitHub 找我。",
 
-  // 联系邮箱：首页点击按钮即可一键复制
-  email: "hello@example.com",
+  // 联系邮箱：首页点击按钮即可一键复制（留空则按钮自动隐藏）
+  email: "",
 
-  // 社媒链接：顺序 = 展示顺序；不需要的条目直接删除即可
+  // 社媒链接：顺序 = 展示顺序；url 留空或删除该条目即不展示
   socials: [
-    { label: "GitHub",   url: "https://github.com/your-name" },
-    { label: "Bilibili", url: "https://space.bilibili.com/0000000" },
-    { label: "YouTube",  url: "https://www.youtube.com/@your-channel" },
-    { label: "X",        url: "https://x.com/your-handle" },
+    { label: "GitHub",   url: "https://github.com/youxin484" },
+    { label: "Bilibili", url: "" },
+    { label: "YouTube",  url: "" },
+    { label: "X",        url: "" },
   ],
 };
 
