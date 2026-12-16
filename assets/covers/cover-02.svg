@@ -1,25 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Video cover placeholder 02">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#101014"/>
-      <stop offset="1" stop-color="#17171D"/>
+    <linearGradient id="bg" x1="0" x2=".35" y1="0" y2="1">
+      <stop offset="0" stop-color="#30246f"/><stop offset="0.5" stop-color="#7760c2"/><stop offset="1" stop-color="#e5a0cf"/>
     </linearGradient>
-    <linearGradient id="b" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#8FE3F0" stop-opacity="0"/>
-      <stop offset="1" stop-color="#8FE3F0" stop-opacity="0.75"/>
-    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="white" opacity=".17"/></pattern>
+    <linearGradient id="prism" x1="0" y1="0" x2="1" y2=".9"><stop stop-color="#a9f3ff"/><stop stop-color="#818cf8" offset=".45"/><stop stop-color="#fa9fcd" offset="1"/></linearGradient>
+    <linearGradient id="aqua"><stop stop-color="#24d9c1"/><stop offset="1" stop-color="#79c2ff"/></linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
   </defs>
-  <rect width="1600" height="900" fill="url(#g)"/>
-  <g transform="translate(900 0)">
-    <rect x="0"   y="520" width="70" height="180" fill="url(#b)"/>
-    <rect x="100" y="430" width="70" height="270" fill="url(#b)"/>
-    <rect x="200" y="350" width="70" height="350" fill="url(#b)"/>
-    <rect x="300" y="260" width="70" height="440" fill="url(#b)"/>
-    <rect x="400" y="330" width="70" height="370" fill="url(#b)"/>
-    <rect x="500" y="410" width="70" height="290" fill="url(#b)"/>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#eaf6ff">
+  <circle cx="550" cy="320" r="260" fill="#a2b6ff" opacity=".35" filter="url(#glow)"/>
+  <g stroke="white" opacity=".35" fill="none">
+    <ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="390" ry="120"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="414" ry="134"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="438" ry="148"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="462" ry="162"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="486" ry="176"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="510" ry="190"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="534" ry="204"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="558" ry="218"/><ellipse transform="rotate(-22 480 270)" cx="480" cy="270" rx="582" ry="232"/>
   </g>
-  <path d="M900 700h480" stroke="#F4F4F6" stroke-opacity="0.15" stroke-width="2"/>
-  <rect x="120" y="372" width="56" height="3" fill="#8FE3F0"/>
-  <text x="120" y="452" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="68" font-weight="600" fill="#F4F4F6" letter-spacing="2">VIDEO 02</text>
-  <text x="120" y="502" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="26" fill="#8A8A98" letter-spacing="5">PORTFOLIO COVER · 16:9</text>
-</svg>
+  <g transform="translate(480 265) rotate(-12)">
+    <rect x="-130" y="-170" width="330" height="290" rx="65" fill="#463899" stroke="white" stroke-opacity=".65" stroke-width="3"/><rect x="-170" y="-153" width="330" height="290" rx="65" fill="#a9bcfb" stroke="white" stroke-opacity=".65" stroke-width="3"/><rect x="-210" y="-136" width="330" height="290" rx="65" fill="url(#prism)" stroke="white" stroke-opacity=".65" stroke-width="3"/>
+    <path d="M-122 -6l55 56 108-118" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="38" fill="none"/>
+  </g>
+  <circle cx="769" cy="350" r="23" fill="#ffd7ba"/><circle cx="222" cy="142" r="14" fill="#bcf8ff"/></g></svg>
