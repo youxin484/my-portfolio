@@ -23,7 +23,7 @@
 
 ## 项目封面
 
-- [《DEMON'S SHOT》换角 PV](https://my-portfolio-chh.pages.dev/?category=video#w-2026-12-demons-shot-jamie) 使用 V4 成片 3.500 秒处的 CA 特写。B 站发布后，在该作品中填入 `bvid` 即可启用嵌入播放。
+- [《DEMON'S SHOT》换角 PV](https://my-portfolio-chh.pages.dev/?category=video#w-2026-12-demons-shot-jamie) 使用 V4 成片约 1.167 秒处 Jamie 举起酒葫芦的特写。站内播放使用 `assets/videos/demons-shot-jamie.mp4`，保留 1080p、24 fps 和立体声。更新时只提交小于 18 MB 的网页播放版。
 - Jamie 角色 Mod 使用 [Nexus Mods 发布页](https://www.nexusmods.com/drunkengoddessreflux/mods/64) 的合成演示图，保存为 `assets/covers/jamie-mod.webp`。以后换成实机截图时，更新 `cover` 并移除 `coverLabel`。
 - ktv-pipeline 和 song-mms-aligner 使用生成的 16∶9 管线架构与声学对齐示意图。卡片分别链接到源代码和 B 站成片频道、模型权重和推理代码。
 - 3895 使用 Unity PlayMode 的实机截图。起始房间为封面，详情图集按起始房间、冰面机关、祭坛、精英守卫、通关的顺序展示。五张图均为 960×540 无损 WebP。

@@ -34,6 +34,9 @@ window.PORTFOLIO_WORKS = [
     "description": "《酒鬼女神的酒诡》主题曲《DEMON'S SHOT》换角手书/PV，以 14 组去重 2D 逐帧动画结合 After Effects 工程合成。",
     "date": "2026-12",
     "cover": "assets/covers/demons-shot-jamie.webp",
+    "videoType": "mp4",
+    "videoUrl": "assets/videos/demons-shot-jamie.mp4",
+    "duration": "00:37",
     "tags": [
       "2D 手书",
       "After Effects",
