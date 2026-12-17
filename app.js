@@ -52,7 +52,7 @@
       const url = webURL(link.url);
       if (!url || seen.has(url)) return [];
       seen.add(url);
-      return [{ label: link.label || new URL(url).hostname, url }];
+      return [{ label: link.label || new URL(url).hostname, shortLabel: link.shortLabel, url }];
     });
   }
 
@@ -179,8 +179,9 @@
   }
 
   function externalLinks(links) {
-    return links.map(({label, url}) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">
-      ${icon(new URL(url).hostname === 'github.com' ? 'Github' : 'ArrowUpRight', 15)}${escape(label)}
+    return links.map(({label, shortLabel, url}) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">
+      ${icon(new URL(url).hostname === 'github.com' ? 'Github' : 'ArrowUpRight', 15)}
+      ${shortLabel ? `<span class="link-full">${escape(label)}</span><span class="link-short">${escape(shortLabel)}</span>` : escape(label)}
     </a>`).join('');
   }
 

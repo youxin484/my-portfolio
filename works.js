@@ -141,6 +141,11 @@ window.PORTFOLIO_WORKS = [
       {
         "label": "GitHub",
         "url": "https://github.com/youxin484/ktv-pipeline"
+      },
+      {
+        "label": "Demo · B站对齐成片",
+        "shortLabel": "B站成片",
+        "url": "https://space.bilibili.com/3747573389070018"
       }
     ]
   },

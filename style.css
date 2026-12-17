@@ -160,6 +160,23 @@ nav::after {content:'';height:20px;width:1px;background:var(--line);margin:0 16p
 .project-links{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:14px;max-width:100%}
 .project-links a{position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;color:var(--mint);font-weight:600;font-size:13px;max-width:100%}
 .project-links a:hover{text-decoration:underline;text-underline-offset:3px}
+/* 按外链行的实际宽度切换文案，兼顾窄卡片、列表与详情。 */
+.project-links:has(.link-short){container:links / inline-size;width:100%;column-gap:clamp(8px,4%,16px)}
+.project-links:has(.link-short) a{min-height:28px;white-space:nowrap}
+.link-short{display:none}
+@container links (width < 345px){
+  .project-links a{font-size:12px;gap:3px}
+}
+@container links (width < 310px){
+  .link-full{display:none}
+  .link-short{display:inline}
+}
+@container links (width < 245px){
+  .project-links .icon{display:none}
+}
+@container links (width < 186px){
+  .project-links a{font-size:11px}
+}
 #summary.results{display:flex;align-items:center;gap:8px}
 #summary.results::before{content:'>';font:600 14px var(--mono);color:var(--mint)}
 .heading{display:flex;align-items:center;gap:12px;font:700 27px/1.3 var(--display);letter-spacing:-.025em}
