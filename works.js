@@ -27,6 +27,29 @@ window.PORTFOLIO_CONFIG = {
 // coverLabel 可选，指定封面角标。可在卡片、详情和大图中标明合成演示。
 window.PORTFOLIO_WORKS = [
   {
+    "id": "2026-12-demons-shot-jamie",
+    "category": "video",
+    "featured": false,
+    "title": "《DEMON'S SHOT》× 街霸6 Jamie ·《酒鬼女神的酒诡》主题曲换角 PV",
+    "description": "《酒鬼女神的酒诡》主题曲《DEMON'S SHOT》换角手书/PV，以 14 组去重 2D 逐帧动画结合 After Effects 工程合成。",
+    "date": "2026-12",
+    "cover": "assets/covers/demons-shot-jamie.webp",
+    "tags": [
+      "2D 手书",
+      "After Effects",
+      "逐帧动画",
+      "AI 辅助管线"
+    ],
+    "tools": [
+      "2D 手书",
+      "After Effects",
+      "逐帧动画",
+      "AI 辅助管线"
+    ],
+    "content": "制作 14 组去重 2D 逐帧动画（290 帧），完成绿幕抠像与零绿溢（green_spill_px == 0）RGBA 处理\n\n双档画风融合：Q 版日常/舞蹈镜头 + 高张力透视爆发特写（CA / SA2）\n\n通过 After Effects 2022（136 图层）无头渲染 1080p 24fps 成片，并按原版一拍三/一拍四节奏校准帧率",
+    "links": []
+  },
+  {
     "id": "2026-12-jamie-mod",
     "category": "game-3d",
     "featured": false,
@@ -156,7 +179,7 @@ window.PORTFOLIO_WORKS = [
     "title": "Blender 4.2 EEVEE Next 风格化三渲二渲染管线",
     "description": "面向二次元风格的高还原实时三渲二管线，实现 Face SDF、LightMap、Ramp LUT 与多格式动作批量渲染。",
     "date": "2026-12",
-    "cover": "assets/covers/blender-eevee-next-diagram.webp",
+    "cover": "assets/covers/blender-eevee-next.webp",
     "tags": [
       "Blender",
       "EEVEE",

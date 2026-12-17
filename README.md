@@ -23,10 +23,11 @@
 
 ## 项目封面
 
+- [《DEMON'S SHOT》换角 PV](https://my-portfolio-chh.pages.dev/?category=video#w-2026-12-demons-shot-jamie) 使用 V4 成片 3.500 秒处的 CA 特写。B 站发布后，在该作品中填入 `bvid` 即可启用嵌入播放。
 - Jamie 角色 Mod 使用 [Nexus Mods 发布页](https://www.nexusmods.com/drunkengoddessreflux/mods/64) 的合成演示图，保存为 `assets/covers/jamie-mod.webp`。以后换成实机截图时，更新 `cover` 并移除 `coverLabel`。
 - ktv-pipeline 和 song-mms-aligner 使用生成的 16∶9 管线架构与声学对齐示意图。卡片分别链接到源代码和 B 站成片频道、模型权重和推理代码。
 - 3895 使用 Unity PlayMode 的实机截图。起始房间为封面，详情图集按起始房间、冰面机关、祭坛、精英守卫、通关的顺序展示。五张图均为 960×540 无损 WebP。
-- Blender 暂用生成的管线示意封面。替换时把真实渲染帧存到 `assets/covers/`，在 `works.js` 的 `2026-12-blender-eevee-next` 条目下更新 `cover`。文件名不再以 `-diagram.webp` 结尾时，卡片、详情和大图上的示意图角标会自动消失。
+- [Blender 三渲二管线](https://my-portfolio-chh.pages.dev/?category=game-3d#w-2026-12-blender-eevee-next) 使用 EEVEE Next 动作测试中铃的 65 mm 霓虹人像首帧（`Z02_belle_portrait_B.png`），裁剪为 16∶9。角色来自 miHoYo《绝区零》，模型由观海子制作，仅展示非商业渲染成果。
 
 ## 添加作品
 
@@ -84,7 +85,7 @@
 | `tools`、`tags` | 两者都参与搜索。技术项目在 `tools` 填完整技术栈，在 `tags` 填 4 个精简标签供窄卡片使用。卡片最多显示 5 项，详情页保留全部工具。 |
 | `github`、`demo`、`links` | 可选的 HTTP(S) 完整网址。`links` 可自定义多个按钮，重复地址自动合并。无地址时不生成按钮。 |
 | `content`、`images` | 详情正文和可放大的截图。未填截图时使用封面。 |
-| `videoType` | MP4 填 `videoUrl`，Bilibili 填 `bvid`，YouTube 填 `youtubeId`。每件作品只填一类来源。 |
+| 视频来源 | MP4 填 `videoUrl`，Bilibili 填 `bvid`，YouTube 填 `youtubeId`。未发布时省略来源字段，详情展示可放大的封面或图集。 |
 | `duration`、`poster` | 可选。时长角标和 MP4 海报，未填海报时使用封面。 |
 | `coverLabel` | 可选的封面角标，如“合成演示”。卡片、详情和大图只在展示这张封面时显示角标。 |
 

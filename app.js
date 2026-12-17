@@ -62,6 +62,7 @@
     const category = slug === 'video' || technical.has(slug) ? slug : 'engineering';
     const tags = array(raw.tags);
     const tools = array(raw.tools || raw.techStack);
+    const playable = Boolean(raw.videoUrl || raw.youtubeId || raw.bvid);
     const haystack = [
       raw.title, raw.description, raw.featuredSummary, raw.content, raw.date, labels.get(category),
       ...tags, ...tools
@@ -70,7 +71,7 @@
       ...raw, category, tags, tools, haystack,
       id: String(raw.id || `work-${index + 1}`),
       images: array(raw.images), links: projectLinks(raw),
-      isVideo: category === 'video' || raw.type === 'video' || Boolean(raw.videoUrl || raw.youtubeId || raw.bvid)
+      playable, isVideo: category === 'video' || raw.type === 'video' || playable
     };
   }
   const works = array(window.PORTFOLIO_WORKS).map(normalize);
@@ -204,9 +205,9 @@
   }
 
   function cardHTML(work, pinned = false) {
-    const {id, title, category: slug, date, duration, cover, links} = work;
+    const {id, title, category: slug, date, duration, cover, links, playable} = work;
     const mark = slug === 'video' ? 'Film' : slug === 'game-3d' ? 'Gamepad2' : 'CodeXml';
-    const playable = work.videoUrl || work.bvid || work.youtubeId;
+    const action = playable ? 'Play' : work.isVideo ? '' : 'Boxes';
     const heading = pinned ? 'h4' : 'h3';
     const description = (pinned && work.featuredSummary) || work.description;
     const eager = pinned || (technical.has(slug) && category !== 'all');
@@ -219,7 +220,7 @@
           ${pinned ? '<span class="featured-badge"><i></i>FEATURED</span>' : ''}
           ${work.coverLabel ? `<span class="cover-label">${escape(work.coverLabel)}</span>` : ''}
           ${duration ? `<span class="duration">${playable ? icon('Play', 10, true) : ''}${escape(duration)}</span>` : ''}
-          <span class="play">${icon(playable ? 'Play' : work.isVideo ? 'Film' : 'Boxes', 20, Boolean(playable))}</span>
+          ${action ? `<span class="play">${icon(action, 20, playable)}</span>` : ''}
         </div>
         <div class="summary">
           <div class="card-meta">
@@ -368,7 +369,7 @@
   function showDetail(work) {
     current = work;
     clearMedia();
-    if (work.isVideo) showMovie(work);
+    if (work.playable) showMovie(work);
     else showGallery(work);
     const paragraphs = [work.description, ...(work.content || '').split(/\n\s*\n/)]
       .filter(Boolean).map(t => `<p>${escape(t)}</p>`).join('');
