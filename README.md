@@ -112,7 +112,7 @@ python -m http.server 8080 --bind 127.0.0.1
 
 GitHub 仓库为 `youxin484/my-portfolio`，生产分支为 `main`。Cloudflare Pages 项目为 `my-portfolio`，框架预设选 None，构建命令留空，输出目录为仓库根目录 `/`。提交并推送变更后，Git 集成会自动发布。日常更新作品时只需提交实际改动过的数据和媒体文件。
 
-仅 Jamie 完整版使用 Pages Function 响应视频进度条的 HTTP Range 请求。其他路径仍由 Pages 静态托管。若更改视频文件名，请同步修改 `works.js`、[`_routes.json`](./_routes.json) 和 [函数文件名](./functions/assets/videos/demons-shot-jamie-full.mp4.js)。可在仓库根目录用 `npx wrangler pages dev .` 测试分段播放。
+仅 Jamie 完整版使用 Pages Function 响应视频进度条的 HTTP Range 请求。其他路径仍由 Pages 静态托管。[`_redirects`](./_redirects) 将旧短片地址转到完整版。若更改视频文件名，请同步修改跳转目标、`works.js`、[`_routes.json`](./_routes.json) 和 [函数文件名](./functions/assets/videos/demons-shot-jamie-full.mp4.js)。可在仓库根目录用 `npx wrangler pages dev .` 测试分段播放。
 
 ```sh
 git add works.js assets/covers assets/videos
