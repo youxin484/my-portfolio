@@ -21,10 +21,129 @@ window.PORTFOLIO_CONFIG = {
 // 按数组顺序展示。新作品放在数组最前面，字段示例见 README.md。
 // category 选 engineering（AI与工程）、game-3d（游戏与3D）或 video（影像）。
 // featured: true 可选，取前 3 条置顶。featuredSummary 可单独写精选卡片摘要。
-// tools 为技术栈，tags 为内容标签。两者均可用于搜索。
+// tools 为完整技术栈，技术项目可用 tags 提供 4 个短标签。两者均可用于搜索。
+// 以 -diagram.webp 结尾的临时封面会显示“管线示意图”，换成实机帧时使用普通文件名。
 // 外链可写 github、demo 两个 URL，或 links: [{ label: "项目主页", url: "https://…" }]。
 // sample: true 保留“示例”标识，换成真实作品时删掉此字段。
 window.PORTFOLIO_WORKS = [
+  {
+    "id": "2026-12-ktv-pipeline",
+    "category": "engineering",
+    "featured": true,
+    "title": "ktv-pipeline · 自动化双轨 KTV 歌词视频与发布管线",
+    "description": "开源 0-Token 歌词获取、声学对齐渲染到 B 站防重发布的一体化工程管线，350 项测试与 CI 全绿。",
+    "date": "2026-12",
+    "cover": "assets/covers/ktv-pipeline.webp",
+    "tags": [
+      "Python",
+      "PyTorch",
+      "ASR/DSP",
+      "CI"
+    ],
+    "tools": [
+      "Python",
+      "PyTorch",
+      "ASR / DSP",
+      "GitHub Actions",
+      "350 Pytest"
+    ],
+    "content": "5 级 0-Token 歌词漏斗（LRCLIB / 网易云 / CC 字幕 / 本地 Qwen3-ASR / Whisper 兜底）\n\n集成自研 Dual-Head 声学对齐与 F0 持续尾音延展，支持独立双语字幕轨与零重叠校验\n\n内置反魔改音频拦截、缓存 LRU/TTL 清理、B 站发布防重与稿件状态审计\n\nMIT 开源发布（v5.1.0），GitHub Actions Ubuntu Python 3.12 CI 全绿，350 项 pytest 单元测试通过",
+    "github": "https://github.com/youxin484/ktv-pipeline",
+    "links": [
+      {
+        "label": "Demo · B站成片",
+        "url": "https://space.bilibili.com/3747573389070018"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-song-mms-aligner",
+    "category": "engineering",
+    "featured": false,
+    "title": "song-mms-aligner · 自研歌声强制对齐模型（开源权重）",
+    "description": "面向歌声场景微调训练的 Dual-Head MMS_FA 字幕对齐模型，公开发布日语与多语种权重，解决歌唱拖音与节拍漂移问题。",
+    "date": "2026-12",
+    "cover": "assets/covers/song-mms-aligner.webp",
+    "tags": [
+      "PyTorch",
+      "MMS_FA",
+      "微调",
+      "HF"
+    ],
+    "tools": [
+      "PyTorch",
+      "MMS_FA",
+      "模型微调",
+      "HuggingFace",
+      "歌声对齐"
+    ],
+    "content": "基于 MMS_FA 架构自研训练 Dual-Head 歌声强制对齐模型，针对歌声长音、伴奏干扰与语速变化做专项优化\n\n在 HuggingFace 公开发布两套带 SHA256 校验的生产权重：song-mms-v5-ja.pt（日语默认）与 song-mms-v4.pt（中文/英文/兜底）\n\n结合 F0 谐波持续尾音延展算法，在多首真实 MV（415+ 行歌词）上通过零告警验证，直接驱动 KTV 逐字卡拉 OK 渲染",
+    "links": [
+      {
+        "label": "HuggingFace",
+        "url": "https://huggingface.co/xin33468/song-mms-aligner"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/youxin484/ktv-pipeline"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-unity-3895",
+    "category": "game-3d",
+    "featured": true,
+    "title": "3895 · Unity 6 2D 像素类银河城可玩原型",
+    "description": "基于 Unity 6 与 URP 2D 构建的像素完美类银河城 Demo，包含完整 5 房间探索战斗闭环与 PlayMode 自动化测试。",
+    "date": "2026-12",
+    "cover": "assets/covers/unity-3895.webp",
+    "tags": [
+      "Unity 6",
+      "C#",
+      "URP 2D",
+      "PlayMode"
+    ],
+    "tools": [
+      "Unity 6",
+      "C#",
+      "URP 2D",
+      "Cinemachine",
+      "PlayMode 测试"
+    ],
+    "images": [
+      "assets/covers/unity-3895.webp",
+      "assets/covers/unity-3895-frost.webp",
+      "assets/covers/unity-3895-altar.webp",
+      "assets/covers/unity-3895-guard.webp",
+      "assets/covers/unity-3895-clear.webp"
+    ],
+    "content": "严格 480×270 参考分辨率与 PPU=16 像素完美管线，内置资源导入后处理与像素规范校验脚本\n\n完整平台动作手感（土狼时间、跳跃缓冲、可变跳高、顿帧与震屏反馈）与 4 类敌人/机关/捷径/存档闭环\n\n关卡可达性静态校验 100% 通过，7/7 Unity PlayMode 自动化测试通过并自动产出实机截图",
+    "links": []
+  },
+  {
+    "id": "2026-12-blender-eevee-next",
+    "category": "game-3d",
+    "featured": false,
+    "title": "Blender 4.2 EEVEE Next 风格化三渲二渲染管线",
+    "description": "面向二次元风格的高还原实时三渲二管线，实现 Face SDF、LightMap、Ramp LUT 与多格式动作批量渲染。",
+    "date": "2026-12",
+    "cover": "assets/covers/blender-eevee-next-diagram.webp",
+    "tags": [
+      "Blender",
+      "EEVEE",
+      "SDF",
+      "Python"
+    ],
+    "tools": [
+      "Blender 4.2",
+      "EEVEE Next",
+      "Cel Shading",
+      "Face SDF",
+      "Python"
+    ],
+    "content": "在 Blender 4.2 EEVEE Next 下实现 Face SDF、4 通道 LightMap、8 行 Ramp LUT、MatCap、屏幕空间深度边缘光与自适应反面挤出描边\n\n支持 .vmd / .fbx / Pose JSON 等动作数据自动绑定与双光照预设（棚拍 / 霓虹夜景）\n\n完成 1080p 24fps 864 帧多角色动作基准测试与防闪烁验证",
+    "links": []
+  },
   {
     "id": "2026-12-06-turing-love",
     "category": "video",
@@ -52,7 +171,7 @@ window.PORTFOLIO_WORKS = [
   {
     "id": "2026-11-29-dadadada-tenshi",
     "category": "video",
-    "featured": true,
+    "featured": false,
     "title": "《ダダダダ天使》DeepSeek 娘 × AI 模型拟人团",
     "featuredSummary": "重绘 MV 角色，拆解原片时间轴，让动作和字幕对齐节拍。",
     "description": "把原版 MV 的角色整组换成 DeepSeek 娘与 AI 模型拟人团：静态差分立绘重绘 + 原片时间轴逆向，字幕锐利、BPM 卡点零偏移。",
@@ -75,7 +194,7 @@ window.PORTFOLIO_WORKS = [
   {
     "id": "2026-11-16-fish-lunch-battle",
     "category": "video",
-    "featured": true,
+    "featured": false,
     "title": "《大肥鱼的午饭保卫战》· AI 娘小剧场 S01",
     "featuredSummary": "用 AI 生成画面、合成配音，剪出一场 29 秒的午饭争夺战。",
     "description": "AI 动画小剧场第一集，围绕一条蓝色大肥鱼的午饭展开的短篇故事。",
@@ -98,6 +217,7 @@ window.PORTFOLIO_WORKS = [
   {
     "id": "2026-11-16-fish-cloud-canteen",
     "category": "video",
+    "featured": false,
     "title": "《云端食堂：大肥鱼 vs 龙娘》· AI 娘小剧场 S12",
     "description": "小剧场第十二集，云端食堂里的正面交锋。",
     "date": "2026-11-16",
@@ -119,6 +239,7 @@ window.PORTFOLIO_WORKS = [
   {
     "id": "2026-12-03-city-night",
     "category": "video",
+    "featured": false,
     "title": "《城市夜行》霓虹氛围短片",
     "description": "用 35mm 定焦拍摄的夜街氛围短片，尝试了一套新的达芬奇调色流程。",
     "date": "2026-12-03",
@@ -141,6 +262,7 @@ window.PORTFOLIO_WORKS = [
   {
     "id": "2026-11-18-product-demo",
     "category": "video",
+    "featured": false,
     "title": "产品演示动画 · 15s",
     "description": "为一款效率工具制作的产品演示动画，纯 AE 制作，含完整的动效规范。",
     "date": "2026-11-18",
@@ -158,57 +280,5 @@ window.PORTFOLIO_WORKS = [
     "duration": "00:15",
     "sample": true,
     "sampleUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-  },
-  {
-    "id": "2026-10-26-navmesh-tool",
-    "category": "game-3d",
-    "title": "NavMesh 可视化调试工具",
-    "description": "为团队开发的导航网格调试工具：实时高亮不可达区域，一键导出报告。",
-    "date": "2026-10-26",
-    "cover": "assets/covers/cover-03.svg",
-    "tags": [
-      "Unity",
-      "编辑器扩展",
-      "效率工具"
-    ],
-    "tools": [
-      "C#",
-      "Unity Editor",
-      "IMGUI",
-      "NavMesh"
-    ],
-    "images": [
-      "assets/covers/cover-03.svg",
-      "assets/covers/shot-01.svg"
-    ],
-    "content": "在项目迭代中，导航网格的不可达区域往往要等到跑图时才被发现，排查成本很高。\n\n这个工具会在编辑器内实时着色 NavMesh 的可行走区域与孤立岛屿，并把不可达多边形、断层高度等指标汇总成一份报告，帮助策划在烘焙阶段就完成修正。\n\n目前已在团队的两个项目中稳定使用，平均每次烘焙节省约 20 分钟的人工验证时间。",
-    "links": [],
-    "sample": true
-  },
-  {
-    "id": "2026-09-12-live-subtitle",
-    "category": "engineering",
-    "title": "实时字幕桌面助手",
-    "description": "基于 Whisper 的本地实时字幕工具，支持会议与游戏内的悬浮字幕显示。",
-    "date": "2026-09-12",
-    "cover": "assets/covers/cover-04.svg",
-    "tags": [
-      "Python",
-      "Whisper",
-      "桌面应用"
-    ],
-    "tools": [
-      "Python",
-      "faster-whisper",
-      "PyQt6",
-      "sounddevice"
-    ],
-    "images": [
-      "assets/covers/cover-04.svg",
-      "assets/covers/shot-02.svg"
-    ],
-    "content": "完全本地运行，不上传任何音频。使用 faster-whisper 做流式识别，延迟控制在 1 秒以内。\n\n字幕窗口支持置顶、透明度与字号调节，并可以把识别记录导出为 SRT / 纯文本。",
-    "links": [],
-    "sample": true
   }
 ];

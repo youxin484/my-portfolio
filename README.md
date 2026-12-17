@@ -19,7 +19,13 @@
 - 非 `all` 的有效参数会定位到作品区。`?category=all` 从首页开始，`?category=all#works` 直接展示精选。
 - 手动切换分类时更新当前地址，保留其他查询参数。切回全部会移除 `category` 和 `tab`。搜索词只保留在当前页面。
 - 弹窗的“复制链接”可分享具体作品，例如 [《图灵之恋》](https://my-portfolio-chh.pages.dev/#w-2026-12-06-turing-love)。请保持已发布的 `id` 不变。
-- 投递前检查标有“示例”的条目。替换为真实的内容、封面和链接后再去掉 `sample`。技术分类目前各有一个示例项目。
+- 技术项目包括 ktv-pipeline、song-mms-aligner、3895 和 Blender 三渲二管线。影像分类中《城市夜行》和产品演示动画仍有“示例”标识，替换成真实作品后再去掉 `sample`。
+
+## 项目封面
+
+- ktv-pipeline 和 song-mms-aligner 使用生成的 16∶9 管线架构与声学对齐示意图。卡片分别链接到源代码和 B 站成片频道、模型权重和推理代码。
+- 3895 使用 Unity PlayMode 的实机截图。起始房间为封面，详情图集按起始房间、冰面机关、祭坛、精英守卫、通关的顺序展示。五张图均为 960×540 无损 WebP。
+- Blender 暂用生成的管线示意封面。替换时把真实渲染帧存到 `assets/covers/`，在 `works.js` 的 `2026-12-blender-eevee-next` 条目下更新 `cover`。文件名不再以 `-diagram.webp` 结尾时，卡片、详情和大图上的示意图角标会自动消失。
 
 ## 添加作品
 
@@ -37,8 +43,8 @@
   cover: "assets/covers/my-workflow.webp",
   featured: true,
   featuredSummary: "精选卡片上的简短介绍，可省略。",
-  tags: ["自动化", "工具"],
-  tools: ["Python", "FFmpeg"],
+  tags: ["Python", "FFmpeg", "测试", "CI"],
+  tools: ["Python", "FFmpeg", "pytest", "GitHub Actions"],
   images: ["assets/covers/my-workflow.webp", "assets/covers/step-2.webp"],
   content: "项目背景与个人工作。\n\n实现细节和可验证的结果。",
   github: "https://github.com/your-account/your-repo",
@@ -71,10 +77,10 @@
 | --- | --- |
 | `id` | 唯一且稳定。建议使用小写英文、数字和短横线。 |
 | `category` | 选 `engineering`、`game-3d`、`video` 之一。兼容原来的 `type: "project"` 和 `type: "video"`，分别按 AI与工程和影像处理。 |
-| `title`、`description`、`date`、`cover` | 标题、简介、YYYY-MM-DD 字符串和 16∶9 封面相对路径。 |
+| `title`、`description`、`date`、`cover` | 标题、简介、YYYY-MM 或 YYYY-MM-DD 字符串和 16∶9 封面相对路径。 |
 | `featured` | 可选。设置为布尔值 `true`，按顺序取前 3 条。精选作品也在下方完整列表中展示，统计只计一次。 |
 | `featuredSummary` | 只在精选区使用的摘要。留空则使用 `description`。 |
-| `tools`、`tags` | 工具或技术栈、主题标签。均参与搜索。精选优先展示工具，没有工具时显示标签。 |
+| `tools`、`tags` | 两者都参与搜索。技术项目在 `tools` 填完整技术栈，在 `tags` 填 4 个精简标签供窄卡片使用。卡片最多显示 5 项，详情页保留全部工具。 |
 | `github`、`demo`、`links` | 可选的 HTTP(S) 完整网址。`links` 可自定义多个按钮，重复地址自动合并。无地址时不生成按钮。 |
 | `content`、`images` | 详情正文和可放大的截图。未填截图时使用封面。 |
 | `videoType` | MP4 填 `videoUrl`，Bilibili 填 `bvid`，YouTube 填 `youtubeId`。每件作品只填一类来源。 |

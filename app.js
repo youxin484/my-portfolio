@@ -182,20 +182,40 @@
       ${icon(new URL(url).hostname === 'github.com' ? 'Github' : 'ArrowUpRight', 15)}${escape(label)}
     </a>`).join('');
   }
+
+  const shortNames = new Map([
+    ['After Effects', 'AE'], ['Motion Graphics', 'MG'], ['Premiere Pro', 'Pr'],
+    ['DaVinci Resolve', 'DaVinci'], ['Sony A7M4', 'A7M4'], ['Illustrator', 'Ai']
+  ]);
+  function cardTags({category, tools, tags}, pinned) {
+    const project = technical.has(category);
+    const showTools = tools.length && (project || pinned || visible.length <= 2);
+    const [first, extra] = showTools ? [tools, tags] : [tags, tools];
+    const badges = [...new Set([...first, ...extra])].slice(0, first.length >= 5 ? 5 : 4);
+    if (!badges.length) return '';
+    // 窄卡片优先用项目自带的短标签，详情页始终保留完整技术栈。
+    const compact = project && tags.length >= 4 ? tags.slice(0, 4)
+      : badges.slice(0, 4).map(name => shortNames.get(name) || name);
+    const hasShortNames = compact.some((name, i) => name !== badges[i]);
+    return `<div class="card-tags" aria-label="${showTools ? '技术栈' : '标签'}">
+      <div class="tags">${chips(badges)}</div>
+      ${hasShortNames ? `<div class="tags compact">${chips(compact)}</div>` : ''}
+    </div>`;
+  }
+
   function cardHTML(work, pinned = false) {
-    const {id, title, category: slug, date, duration, cover, tags, tools, links} = work;
+    const {id, title, category: slug, date, duration, cover, links} = work;
     const mark = slug === 'video' ? 'Film' : slug === 'game-3d' ? 'Gamepad2' : 'CodeXml';
     const playable = work.videoUrl || work.bvid || work.youtubeId;
     const heading = pinned ? 'h4' : 'h3';
     const description = (pinned && work.featuredSummary) || work.description;
-    const showTools = tools.length && (pinned || visible.length <= 2);
-    const badges = showTools ? tools : tags;
+    const eager = pinned || (technical.has(slug) && visible.length <= 4);
     const openLabel = pinned ? '查看精选作品：' : '查看作品：';
     // 标题按钮的点击区延伸至整张卡片。外链为独立的链接，避免在按钮里嵌套交互元素。
     return `<article class="card${pinned ? ' featured-card' : ''}" data-id="${escape(id)}" data-category="${slug}">
       <div class="open-card">
         <div class="cover">
-          ${cover ? `<img src="${escape(cover)}" alt="" width="960" height="540" loading="${pinned ? 'eager' : 'lazy'}" decoding="async">` : ''}
+          ${cover ? `<img src="${escape(cover)}" alt="" width="960" height="540" loading="${eager ? 'eager' : 'lazy'}" decoding="async">` : ''}
           ${pinned ? '<span class="featured-badge"><i></i>FEATURED</span>' : ''}
           ${work.sample ? '<span class="example">示例</span>' : ''}
           ${duration ? `<span class="duration">${playable ? icon('Play', 10, true) : ''}${escape(duration)}</span>` : ''}
@@ -209,7 +229,7 @@
           <${heading} class="work-name"><button class="open-work" data-open="${escape(id)}"
             aria-label="${openLabel}${escape(title)}">${escape(title)}</button></${heading}>
           ${description ? `<p>${escape(description)}</p>` : ''}
-          ${badges.length ? `<div class="tags" aria-label="${showTools ? '技术栈' : '标签'}">${chips(badges)}</div>` : ''}
+          ${cardTags(work, pinned)}
           ${links.length ? `<div class="project-links">${externalLinks(links)}</div>` : ''}
         </div>
       </div>
