@@ -1,721 +1,545 @@
-/* ============================================================
-   app.js · 作品集交互逻辑
-   ------------------------------------------------------------
-   依赖：works.js（window.PORTFOLIO_CONFIG / window.PORTFOLIO_WORKS）
-   功能：站点信息渲染、作品统计、分类筛选、实时搜索、
-         网格/列表视图、收藏（localStorage）、详情弹窗、
-         大图查看、键盘快捷键（Esc / ← / →）、Toast、邮箱复制
-   ============================================================ */
-(function () {
+// 直接由 index.html 加载。作品和站点配置来自先执行的 works.js。
+(() => {
   'use strict';
 
-  /* ---------------- 数据 ---------------- */
-  const CONFIG = window.PORTFOLIO_CONFIG || {};
-  const RAW_WORKS = Array.isArray(window.PORTFOLIO_WORKS) ? window.PORTFOLIO_WORKS : [];
-  const TYPE_LABEL = { video: '视频', project: '项目' };
-  const LS_FAV = 'portfolio.favorites.v1';   // 收藏记录
-  const LS_VIEW = 'portfolio.view.v1';       // 网格 / 列表视图
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const profile = window.PORTFOLIO_CONFIG || {};
+  const tabs = $$('#tabs button');
+  const labels = new Map(tabs.map(btn => [btn.dataset.filter, btn.textContent.trim()]));
+  const technical = new Set(['engineering', 'game-3d']);
+  const keys = { theme: 'portfolio.theme.v1', view: 'portfolio.view.v1' };
+  const search = $('#search');
+  const gallery = $('#gallery');
+  const featured = $('#featured');
+  const workSection = $('#works');
+  const toolbar = $('#toolbar');
+  const detail = $('#detail');
+  const lightbox = $('#lightbox');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const ICONS = {
-    star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>',
-    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6l11.2-6.8z"/></svg>',
-    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
-    zoom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>',
-    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>',
-    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>',
-  };
-
-  function normalizeWork(raw, index) {
-    const w = Object.assign({}, raw);
-    w.id = w.id ? String(w.id) : 'work-' + (index + 1);
-    if (w.type !== 'video') w.type = 'project';
-    w.tags = Array.isArray(w.tags) ? w.tags.map(String) : [];
-    w.tools = Array.isArray(w.tools) ? w.tools.map(String) : [];
-    w.images = Array.isArray(w.images) ? w.images.map(String) : [];
-    w.links = Array.isArray(w.links) ? w.links.filter(l => l && l.url) : [];
-    return w;
+  function read(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
   }
-  const works = RAW_WORKS.map(normalizeWork);
-
-  const state = {
-    filter: 'all',            // all | video | project | fav
-    query: '',
-    view: loadView(),         // grid | list
-    favs: loadFavs(),         // 收藏的作品 id 数组
-    currentId: null,          // 当前弹窗打开的作品 id
-    lastFocus: null,          // 打开弹窗前的焦点元素
-    lightbox: { images: [], index: 0, trigger: null },
-  };
-
-  let filtered = [];          // 当前筛选结果
-  let toastTimer = 0;
-  let modalHideTimer = 0;
-  let searchTimer = 0;
-  const el = {};
-
-  /* ---------------- 工具函数 ---------------- */
-  function byId(id) { return document.getElementById(id); }
-
-  function esc(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function save(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* 禁用存储时仍可在本页切换。 */ }
   }
-
-  function paragraphs(text) {
-    return String(text || '').split(/\n\s*\n/)
-      .map(s => s.trim()).filter(Boolean)
-      .map(s => '<p>' + esc(s).replace(/\n/g, '<br>') + '</p>').join('');
+  function escape(value) {
+    return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
   }
-
-  function formatDate(value, short) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
-    if (!m) return String(value || '');
-    return short ? m[1] + '.' + m[2] : m[1] + ' 年 ' + Number(m[2]) + ' 月 ' + Number(m[3]) + ' 日';
-  }
-
-  function storageGet(key) {
-    try { return window.localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function storageSet(key, value) {
-    try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
-  }
-  function loadFavs() {
+  const two = n => String(n).padStart(2, '0');
+  const array = values => Array.isArray(values) ? values.filter(Boolean) : [];
+  const icon = (name, size = 16, filled = false) =>
+    `<svg class="icon${filled ? ' filled' : ''}" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const chips = values => values.map(t => `<span>${escape(t)}</span>`).join('');
+  const webURL = url => {
     try {
-      const arr = JSON.parse(storageGet(LS_FAV) || '[]');
-      return Array.isArray(arr) ? arr.filter(id => typeof id === 'string') : [];
-    } catch (e) { return []; }
-  }
-  function loadView() {
-    return storageGet(LS_VIEW) === 'list' ? 'list' : 'grid';
-  }
-  function isFav(id) { return state.favs.indexOf(id) !== -1; }
+      const parsed = new URL(url);
+      return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : '';
+    } catch { return ''; }
+  };
 
-  function searchText(w) {
-    return [w.title, w.description, w.content, TYPE_LABEL[w.type], w.tags.join(' '), w.tools.join(' ')]
-      .join(' ').toLowerCase();
-  }
-
-  function toast(message) {
-    el.toast.textContent = message;
-    el.toast.classList.add('is-show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove('is-show'), 2200);
-  }
-
-  function lockScroll(on) {
-    if (on) {
-      // 补偿滚动条消失造成的横向位移
-      const sbw = window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.paddingRight = sbw > 0 ? sbw + 'px' : '';
-      document.body.classList.add('modal-open');
-    } else {
-      document.body.classList.remove('modal-open');
-      document.body.style.paddingRight = '';
-    }
-  }
-
-  /* ---------------- 渲染：站点信息 ---------------- */
-  function socialLinksHTML(cls) {
-    const list = (Array.isArray(CONFIG.socials) ? CONFIG.socials : []).filter(s => s && s.url);
-    return list.map(s =>
-      '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' +
-      esc(s.label || s.url) + ICONS.external + '</a>').join('');
-  }
-
-  function renderIdentity() {
-    const name = CONFIG.name || '作品集';
-    document.title = name + ' · 作品集';
-    el.brand.textContent = name;
-    el.heroName.textContent = name;
-    el.heroRole.textContent = CONFIG.role || '';
-    el.heroRole.hidden = !CONFIG.role;
-    el.heroBio.innerHTML = paragraphs(CONFIG.bio);
-    el.heroBio.hidden = !CONFIG.bio;
-    el.footerName.textContent = name;
-    el.year.textContent = String(new Date().getFullYear());
-
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta && CONFIG.bio) meta.setAttribute('content', CONFIG.bio.replace(/\s+/g, ' ').trim().slice(0, 150));
-
-    const socials = socialLinksHTML();
-    el.heroSocials.innerHTML = socials;
-    el.heroSocials.hidden = !socials;
-    el.footerSocials.innerHTML = socials;
-    el.footerSocials.hidden = !socials;
-
-    el.emailText.textContent = CONFIG.email || '';
-    el.emailBtn.hidden = !CONFIG.email;
-  }
-
-  function renderStats() {
-    el.statAll.textContent = String(works.length);
-    el.statVideo.textContent = String(works.filter(w => w.type === 'video').length);
-    el.statProject.textContent = String(works.filter(w => w.type === 'project').length);
-    el.worksTotal.textContent = works.length ? '共 ' + works.length + ' 个' : '';
-  }
-
-  /* ---------------- 渲染：筛选 / 画廊 ---------------- */
-  function getFiltered() {
-    const terms = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return works.filter(w => {
-      if (state.filter === 'video' && w.type !== 'video') return false;
-      if (state.filter === 'project' && w.type !== 'project') return false;
-      if (state.filter === 'fav' && !isFav(w.id)) return false;
-      if (terms.length) {
-        const hay = searchText(w);
-        if (!terms.every(t => hay.indexOf(t) !== -1)) return false;
-      }
-      return true;
+  // 同时支持快捷字段及原有 links 数组，按地址去重。
+  function projectLinks(work) {
+    const seen = new Set();
+    const links = [
+      { label: 'GitHub', url: work.github || work.githubUrl },
+      { label: 'Demo', url: work.demo || work.demoUrl },
+      ...array(work.links)
+    ];
+    return links.flatMap(link => {
+      const url = webURL(link.url);
+      if (!url || seen.has(url)) return [];
+      seen.add(url);
+      return [{ label: link.label || new URL(url).hostname, url }];
     });
   }
 
-  function renderTabs() {
-    const counts = {
-      all: works.length,
-      video: works.filter(w => w.type === 'video').length,
-      project: works.filter(w => w.type === 'project').length,
-      fav: state.favs.filter(id => works.some(w => w.id === id)).length,
+  function normalize(raw, index) {
+    // 兼容旧数据的 type: "video" / "project"。分类与媒体呈现方式分别判断。
+    const slug = raw.category || raw.type;
+    const category = slug === 'video' || technical.has(slug) ? slug : 'engineering';
+    const tags = array(raw.tags);
+    const tools = array(raw.tools || raw.techStack);
+    const haystack = [
+      raw.title, raw.description, raw.featuredSummary, raw.content, raw.date, labels.get(category),
+      ...tags, ...tools
+    ].join(' ').toLowerCase();
+    return {
+      ...raw, category, tags, tools, haystack,
+      id: String(raw.id || `work-${index + 1}`),
+      images: array(raw.images), links: projectLinks(raw),
+      isVideo: category === 'video' || raw.type === 'video' || Boolean(raw.videoUrl || raw.youtubeId || raw.bvid)
     };
-    el.tabs.forEach(btn => {
-      const key = btn.dataset.filter || 'all';
-      const active = key === state.filter;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      const count = btn.querySelector('[data-count]');
-      if (count) count.textContent = String(counts[key] || 0);
-    });
+  }
+  const works = array(window.PORTFOLIO_WORKS).map(normalize);
+  const workById = new Map(works.map(work => [work.id, work]));
+  const highlights = works.filter(work => work.featured === true).slice(0, 3);
+  let category = categoryFromURL();
+  let visible = [];
+  let current = null;
+  let selection = [];
+  let imageIndex = 0;
+
+  function socialHTML(extended) {
+    return array(profile.socials).map(({label, url}) => {
+      if (!webURL(url)) return '';
+      const name = label === 'GitHub' ? 'Github' : label === 'Bilibili' ? 'TvMinimalPlay' : 'ExternalLink';
+      return `<a class="social" href="${escape(url)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(label)}">
+        ${icon(name, 19)}<span>${escape(label)}</span>${extended ? icon('ArrowUpRight', 17) : ''}
+      </a>`;
+    }).join('');
   }
 
-  function renderViewToggle() {
-    el.viewBtns.forEach(btn => {
-      const active = btn.dataset.view === state.view;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-  }
-
-  function cardHTML(w) {
-    const isVideo = w.type === 'video';
-    const fav = isFav(w.id);
-    const tags = w.tags.slice(0, 3).map(t => '<span class="card__tag">' + esc(t) + '</span>').join('');
-    return (
-      '<article class="card" data-id="' + esc(w.id) + '">' +
-        '<div class="card__cover">' +
-          '<button type="button" class="card__open" data-open="' + esc(w.id) + '" aria-label="查看作品：' + esc(w.title) + '">' +
-            (w.cover ? '<img src="' + esc(w.cover) + '" alt="" loading="lazy" decoding="async">' : '') +
-            '<span class="badge badge--type">' + (TYPE_LABEL[w.type] || '作品') + '</span>' +
-            (isVideo && w.duration ? '<span class="badge badge--duration">' + esc(w.duration) + '</span>' : '') +
-            (isVideo ? '<span class="play" aria-hidden="true">' + ICONS.play + '</span>' : '') +
-          '</button>' +
-          '<button type="button" class="fav" data-fav="' + esc(w.id) + '" aria-pressed="' + fav + '" aria-label="' +
-            (fav ? '取消收藏' : '收藏') + '：' + esc(w.title) + '" title="' + (fav ? '取消收藏' : '收藏') + '">' + ICONS.star + '</button>' +
-        '</div>' +
-        '<div class="card__body">' +
-          '<h3 class="card__title"><button type="button" data-open="' + esc(w.id) + '">' + esc(w.title) + '</button></h3>' +
-          (w.description ? '<p class="card__desc">' + esc(w.description) + '</p>' : '') +
-          '<div class="card__meta">' +
-            (w.date ? '<time datetime="' + esc(w.date) + '">' + esc(formatDate(w.date, true)) + '</time>' : '') +
-            tags +
-          '</div>' +
-        '</div>' +
-      '</article>'
-    );
-  }
-
-  function emptyHTML() {
-    if (state.filter === 'fav' && !state.query.trim()) {
-      return '<h3 class="empty__title">还没有收藏</h3>' +
-        '<p>点击卡片右上角的 ☆ 收藏喜欢的作品，收藏会保存在当前浏览器中。</p>' +
-        '<button type="button" class="btn" data-empty-action="all">查看全部作品</button>';
+  function renderProfile() {
+    const name = profile.name || '作品集';
+    $$('[data-name]').forEach(el => { el.textContent = name; });
+    $$('.brand').forEach(el => el.setAttribute('aria-label', name + ' 首页'));
+    document.title = name + ' · ' + (profile.role || '作品集').replace(' · ', '与');
+    $('#intro').textContent = profile.intro || '';
+    $('#bio').textContent = profile.bio || '';
+    $('#year').textContent = new Date().getFullYear();
+    $('#role').innerHTML = (profile.role || '').split(' · ').filter(Boolean)
+      .map((role, i) => icon(i ? 'CodeXml' : 'Camera', i ? 22 : 20) + escape(role)).join('<i></i>');
+    $('.intro .actions').insertAdjacentHTML('beforeend', socialHTML(false));
+    $$('.socials').forEach(el => { el.innerHTML = socialHTML(true); });
+    if (profile.email) {
+      const email = $('.email');
+      email.hidden = false;
+      email.textContent = profile.email;
+      email.href = 'mailto:' + profile.email;
     }
-    if (state.query.trim() || state.filter !== 'all') {
-      return '<h3 class="empty__title">没有匹配的作品</h3>' +
-        '<p>试试更换关键词，或切换到其他分类。</p>' +
-        '<button type="button" class="btn" data-empty-action="reset">清除筛选与搜索</button>';
+    if (webURL(profile.credit)) $('.credit').href = profile.credit;
+    for (const slug of ['all', 'video', 'tech']) {
+      $('#stat-' + slug).textContent = two(works.filter(w => matchesCategory(w.category, slug)).length);
     }
-    return '<h3 class="empty__title">还没有作品</h3><p>打开 works.js，在 PORTFOLIO_WORKS 中添加第一条作品记录。</p>';
   }
 
-  function renderSummary() {
-    const n = filtered.length;
-    const q = state.query.trim();
-    let text;
-    if (q) text = '找到 ' + n + ' 个与「' + q + '」匹配的作品';
-    else if (state.filter === 'fav') text = '已收藏 ' + n + ' 个作品';
-    else if (state.filter === 'all') text = '共 ' + n + ' 个作品';
-    else text = (TYPE_LABEL[state.filter] || '') + ' · ' + n + ' 个作品';
-    el.summary.textContent = text;
+  function applyTheme(light) {
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    $('meta[name="theme-color"]').content = light ? '#f7f9fb' : '#0b1016';
+    const toggle = $('#theme');
+    toggle.innerHTML = light ? icon('Moon', 18) : icon('Sun', 19);
+    toggle.title = light ? '深色模式' : '浅色模式';
+    toggle.setAttribute('aria-label', '切换到' + toggle.title);
   }
 
-  function renderGallery() {
-    filtered = getFiltered();
-    el.gallery.classList.toggle('gallery--list', state.view === 'list');
-    el.gallery.innerHTML = filtered.map(cardHTML).join('');
-    el.empty.hidden = filtered.length > 0;
-    if (!filtered.length) el.empty.innerHTML = emptyHTML();
-    renderSummary();
+  function startViewfinder() {
+    $('#ticks').innerHTML = Array.from({length: 72}, (_, i) =>
+      `<path transform="rotate(${i * 5} 290 180)" d="M290 24v${i % 6 ? 4 : 10}"/>`).join('');
+    $('.levels').innerHTML = [4,7,9,5,6,10,13,8,5,8,12,6,9,5,3].map((h, i) =>
+      `<i style="height:${h}px;animation-delay:${-i * .15}s"></i>`).join('');
+    const time = $('#timecode');
+    let timer;
+    const clock = () => {
+      if (document.hidden || reduceMotion.matches) return;
+      const t = performance.now() / 1000;
+      time.textContent = [t / 3600 % 24, t / 60 % 60, t % 60, t * 24 % 24]
+        .map(v => two(Math.floor(v))).join(':');
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (entry.isIntersecting) timer = setInterval(clock, 1000 / 24);
+    });
+    observer.observe(time);
   }
 
-  function renderAll() {
-    renderStats();
-    renderTabs();
-    renderGallery();
+  // 分类与分享地址。tech 只是两个技术分类的并集，不会作为作品分类写入数据。
+  function categoryFromURL() {
+    const params = new URLSearchParams(location.search);
+    for (const key of ['category', 'tab']) {
+      const slug = params.get(key);
+      if (slug === 'tech' || labels.has(slug)) return slug;
+    }
+    return 'all';
+  }
+  function matchesCategory(slug, filter) {
+    return filter === 'all' || (filter === 'tech' ? technical.has(slug) : slug === filter);
+  }
+  function syncCategory() {
+    const url = new URL(location.href);
+    url.searchParams.delete('tab');
+    if (category === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', category);
+    if (['#top', '#about', '#contact'].includes(url.hash)) url.hash = '#works';
+    try {
+      history.replaceState(history.state, '', url.href);
+    } catch {
+      // 部分浏览器禁止 file:// 修改查询参数，当前页面的筛选仍可用。
+    }
+  }
+  function scrollToSection(el, smooth = true) {
+    el.scrollIntoView({ block: 'start', behavior: smooth && !reduceMotion.matches ? 'smooth' : 'instant' });
+  }
+  function revealSearch() {
+    // 无精选时也显示作品区标题，避免只有一条结果时越过标题直接滚到底部。
+    scrollToSection(featured.hidden ? workSection : toolbar, false);
   }
 
-  /* ---------------- 收藏 ---------------- */
-  function toggleFav(id) {
-    const index = state.favs.indexOf(id);
-    const work = works.find(w => w.id === id);
-    if (index === -1) state.favs.push(id); else state.favs.splice(index, 1);
-    if (!storageSet(LS_FAV, JSON.stringify(state.favs)) && index === -1) {
-      toast('浏览器禁用了本地存储，本次收藏不会被保存');
+  function externalLinks(links) {
+    return links.map(({label, url}) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">
+      ${icon(new URL(url).hostname === 'github.com' ? 'Github' : 'ArrowUpRight', 15)}${escape(label)}
+    </a>`).join('');
+  }
+  function cardHTML(work, pinned = false) {
+    const {id, title, category: slug, date, duration, cover, tags, tools, links} = work;
+    const mark = slug === 'video' ? 'Film' : slug === 'game-3d' ? 'Gamepad2' : 'CodeXml';
+    const playable = work.videoUrl || work.bvid || work.youtubeId;
+    const heading = pinned ? 'h4' : 'h3';
+    const description = (pinned && work.featuredSummary) || work.description;
+    const showTools = tools.length && (pinned || visible.length <= 2);
+    const badges = showTools ? tools : tags;
+    const openLabel = pinned ? '查看精选作品：' : '查看作品：';
+    // 标题按钮的点击区延伸至整张卡片。外链为独立的链接，避免在按钮里嵌套交互元素。
+    return `<article class="card${pinned ? ' featured-card' : ''}" data-id="${escape(id)}" data-category="${slug}">
+      <div class="open-card">
+        <div class="cover">
+          ${cover ? `<img src="${escape(cover)}" alt="" width="960" height="540" loading="${pinned ? 'eager' : 'lazy'}" decoding="async">` : ''}
+          ${pinned ? '<span class="featured-badge"><i></i>FEATURED</span>' : ''}
+          ${work.sample ? '<span class="example">示例</span>' : ''}
+          ${duration ? `<span class="duration">${playable ? icon('Play', 10, true) : ''}${escape(duration)}</span>` : ''}
+          <span class="play">${icon(playable ? 'Play' : work.isVideo ? 'Film' : 'Boxes', 20, Boolean(playable))}</span>
+        </div>
+        <div class="summary">
+          <div class="card-meta">
+            ${icon(mark, 14)}<span>${labels.get(slug)}</span>
+            ${date ? `<i></i><time datetime="${escape(date)}">${escape(date.slice(0, 7).replace('-', '.'))}</time>` : ''}
+          </div>
+          <${heading} class="work-name"><button class="open-work" data-open="${escape(id)}"
+            aria-label="${openLabel}${escape(title)}">${escape(title)}</button></${heading}>
+          ${description ? `<p>${escape(description)}</p>` : ''}
+          ${badges.length ? `<div class="tags" aria-label="${showTools ? '技术栈' : '标签'}">${chips(badges)}</div>` : ''}
+          ${links.length ? `<div class="project-links">${externalLinks(links)}</div>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderView(view) {
+    gallery.className = 'collection ' + view;
+    $$('[data-view]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.view === view)));
+  }
+
+  function renderResults() {
+    const query = search.value.trim().toLowerCase();
+    const words = query.split(/\s+/).filter(Boolean);
+    const matches = works.filter(work => words.every(word => work.haystack.includes(word)));
+    visible = matches.filter(work => matchesCategory(work.category, category));
+    // 计数基于搜索匹配集，置顶副本不重复计入。
+    for (const tab of tabs) {
+      const slug = tab.dataset.filter;
+      const selected = category === 'tech' ? technical.has(slug) : slug === category;
+      tab.setAttribute('aria-pressed', String(selected));
+      $('[data-count]', tab).textContent = matches.filter(w => matchesCategory(w.category, slug)).length;
+    }
+    const showFeatured = highlights.length > 0 && !query && category === 'all';
+    featured.hidden = !showFeatured;
+    const featuredGrid = $('#featured-grid');
+    if (showFeatured && !featuredGrid.childElementCount) {
+      featuredGrid.style.setProperty('--columns', highlights.length);
+      featuredGrid.innerHTML = highlights.map(w => cardHTML(w, true)).join('');
+    }
+    $('#search-clear').hidden = !search.value;
+    $('.search kbd').hidden = Boolean(search.value);
+    const summary = $('#summary');
+    const aggregate = category === 'tech' ? 'AI与工程 + 游戏与3D · ' : '';
+    summary.textContent = aggregate + '共 ' + visible.length + ' 个作品';
+    summary.className = query || aggregate ? 'results' : 'sr-only';
+    gallery.innerHTML = visible.map(w => cardHTML(w)).join('');
+    $('#empty').hidden = visible.length !== 0;
+    updateNavigation();
+  }
+
+  function chooseCategory(slug) {
+    category = slug;
+    syncCategory();
+    renderResults();
+    scrollToSection(workSection, false);
+  }
+  function runSearch() {
+    const wasHidden = featured.hidden;
+    renderResults();
+    // 精选行增减时把搜索框留在视口内，尤其是移动端打开软键盘时。
+    if (wasHidden !== featured.hidden || toolbar.getBoundingClientRect().top < 0) {
+      revealSearch();
+    }
+  }
+
+  // 详情保留原有 #w- 分享链接。翻页仅在打开卡片时的结果集内进行。
+  function linkedWork() {
+    if (!location.hash.startsWith('#w-')) return null;
+    try { return workById.get(decodeURIComponent(location.hash.slice(3))) || null; }
+    catch { return null; }
+  }
+  const workHash = work => '#w-' + encodeURIComponent(work.id);
+  const frames = work => work.images.length ? work.images : array([work.cover]);
+  const wrap = (index, length) => (index + length) % length;
+  const media = $('.media', detail);
+
+  function videoEmbed(work) {
+    if (work.bvid) return 'https://player.bilibili.com/player.html?autoplay=0&danmaku=0&bvid=' + encodeURIComponent(work.bvid);
+    if (work.youtubeId) return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(work.youtubeId);
+    return '';
+  }
+  function poster(work, failed = false) {
+    const message = failed ? '视频加载失败，请稍后重试' : (work.sample ? '示例作品 · ' : '') + '暂无可播放的视频';
+    return `<div class="offline">
+      ${work.cover ? `<img src="${escape(work.cover)}" alt="${escape(work.title)}">` : ''}
+      ${videoEmbed(work) ? `<button class="button-main" data-embed>${icon('Play')}播放示例视频</button>` : `<span>${message}</span>`}
+    </div>`;
+  }
+  function showMovie(work, loadEmbed = false) {
+    const embed = videoEmbed(work);
+    if (loadEmbed || (embed && !work.sample && !work.videoUrl)) {
+      media.innerHTML = `<iframe src="${escape(embed)}" title="${escape(work.title)}"
+        allowfullscreen allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    } else if (work.videoUrl) {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute('aria-label', work.title);
+      if (work.poster || work.cover) video.poster = work.poster || work.cover;
+      video.addEventListener('error', () => {
+        if (video.isConnected) media.innerHTML = poster(work, true);
+      });
+      video.src = work.videoUrl;
+      media.replaceChildren(video);
     } else {
-      toast((index === -1 ? '已收藏' : '已取消收藏') + (work ? '：' + work.title : ''));
+      media.innerHTML = poster(work);
     }
-    if (state.filter === 'fav') {
-      renderTabs();
-      renderGallery();
-      return;
-    }
-    // 原地更新收藏按钮，避免整页重绘导致焦点丢失
-    el.gallery.querySelectorAll('[data-fav]').forEach(btn => {
-      if (btn.dataset.fav !== id) return;
-      const on = index === -1;
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.setAttribute('aria-label', (on ? '取消收藏' : '收藏') + (work ? '：' + work.title : ''));
-      btn.title = on ? '取消收藏' : '收藏';
-    });
-    renderTabs();
   }
-
-  /* ---------------- 详情弹窗 ---------------- */
-  function currentWork() { return works.find(w => w.id === state.currentId) || null; }
-
-  function buildVideo(w) {
-    const title = esc(w.title);
-    const type = String(w.videoType || 'mp4').toLowerCase();
-    if (type === 'bilibili' && w.bvid) {
-      return '<div class="player"><iframe src="https://player.bilibili.com/player.html?bvid=' + encodeURIComponent(w.bvid) +
-        '&page=1&autoplay=0&danmaku=0&high_quality=1" scrolling="no" frameborder="0" allowfullscreen="true"' +
-        ' referrerpolicy="no-referrer" loading="lazy" title="' + title + ' · 哔哩哔哩"></iframe></div>';
-    }
-    if (type === 'youtube' && w.youtubeId) {
-      return '<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(w.youtubeId) +
-        '?autoplay=0&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"' +
-        ' allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy" title="' + title + ' · YouTube"></iframe></div>';
-    }
-    if (w.videoUrl) {
-      return '<div class="player"><video controls playsinline preload="metadata" src="' + esc(w.videoUrl) +
-        '" poster="' + esc(w.poster || w.cover || '') + '" title="' + title + '"></video></div>';
-    }
-    return '<div class="player player--placeholder">' + ICONS.video + '<span>视频源未配置</span></div>';
+  function clearMedia() {
+    const video = $('video', media);
+    if (video) video.pause();
+    media.replaceChildren();
   }
-
-  function lightboxImages(w) {
-    return w.images.length ? w.images : (w.cover ? [w.cover] : []);
-  }
-
-  function buildHero(w) {
-    const src = lightboxImages(w)[0];
-    if (!src) return '<div class="player player--placeholder">' + ICONS.image + '<span>暂无图片</span></div>';
-    return '<div class="modal__hero" data-lightbox="0" role="button" tabindex="0" aria-label="放大查看图片">' +
-      '<img src="' + esc(src) + '" alt="' + esc(w.title) + '"><span class="modal__zoom" aria-hidden="true">' + ICONS.zoom + '</span></div>';
-  }
-
-  function chips(list, extraClass) {
-    return '<div class="chips">' + list.map(t =>
-      '<span class="chip ' + (extraClass || '') + '">' + esc(t) + '</span>').join('') + '</div>';
-  }
-
-  function section(title, inner) {
-    return '<div class="modal__section"><h4>' + esc(title) + '</h4>' + inner + '</div>';
-  }
-
-  function buildModalBody(w) {
-    const isVideo = w.type === 'video';
-    const meta = [
-      '<span class="chip chip--type">' + (TYPE_LABEL[w.type] || '作品') + '</span>',
-      w.date ? '<time datetime="' + esc(w.date) + '">' + esc(formatDate(w.date)) + '</time>' : '',
-      isVideo && w.duration ? '<span class="mono">' + esc(w.duration) + '</span>' : '',
-    ].filter(Boolean).join('');
-
-    const sections = [];
-    const text = String(w.content || w.description || '').trim();
-    if (text) sections.push('<div class="modal__text">' + paragraphs(text) + '</div>');
-    if (w.tags.length) sections.push(section('标签', chips(w.tags)));
-    if (w.tools.length) sections.push(section('工具 / 技术栈', chips(w.tools, 'chip--tool')));
-    if (!isVideo && w.images.length > 1) {
-      sections.push(section('截图 · ' + w.images.length + ' 张',
-        '<div class="thumbs">' + w.images.map((src, i) =>
-          '<button type="button" data-lightbox="' + i + '" class="' + (i === 0 ? 'is-active' : '') + '" aria-label="放大第 ' + (i + 1) + ' 张图片">' +
-          '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async"></button>').join('') + '</div>'));
-    }
-    if (!isVideo && w.links.length) {
-      sections.push('<div class="modal__section modal__links">' + w.links.map(l =>
-        '<a class="btn btn--link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
-        esc(l.label || l.url) + ICONS.external + '</a>').join('') + '</div>');
-    }
-
-    return (isVideo ? buildVideo(w) : buildHero(w)) +
-      '<div class="modal__content">' +
-        '<h3 class="modal__title" id="modal-title">' + esc(w.title) + '</h3>' +
-        '<div class="modal__meta">' + meta + '</div>' +
-        sections.join('') +
-      '</div>';
-  }
-
-  function updateModalNav() {
-    const list = filtered.length ? filtered : works;
-    const pos = list.findIndex(w => w.id === state.currentId);
-    el.modalCounter.textContent = (pos + 1) + ' / ' + list.length;
-    const single = list.length < 2;
-    el.modalPrev.disabled = single;
-    el.modalNext.disabled = single;
-  }
-
-  function openModal(id, opts) {
-    opts = opts || {};
-    const work = works.find(w => w.id === id);
-    if (!work) return;
-    const wasOpen = !!state.currentId;
-    if (wasOpen) {
-      destroyMedia();
-    } else {
-      state.lastFocus = document.activeElement;
-      lockScroll(true);
-    }
-    state.currentId = id;
-    el.modalBody.innerHTML = buildModalBody(work);
-    el.modalBody.scrollTop = 0;
-
-    const mode = opts.history || (wasOpen ? 'replace' : 'push');
-    if (mode !== 'none') setHash(id, mode === 'push');
-
-    if (!wasOpen) {
-      clearTimeout(modalHideTimer);
-      el.modal.hidden = false;
-      el.modal.setAttribute('aria-hidden', 'false');
-      requestAnimationFrame(() => { if (state.currentId) el.modal.classList.add('is-open'); });
-    }
-    if (!el.modalDialog.contains(document.activeElement) || !wasOpen) {
-      el.modalDialog.focus({ preventScroll: true });
-    }
-    updateModalNav();
-  }
-
-  function destroyMedia() {
-    // 暂停 <video> 并释放资源；清空 <iframe> 防止后台继续播放
-    el.modalBody.querySelectorAll('video').forEach(v => {
-      try { v.pause(); } catch (e) { /* ignore */ }
-      v.removeAttribute('src');
-      v.querySelectorAll('source').forEach(s => s.removeAttribute('src'));
-      try { v.load(); } catch (e) { /* ignore */ }
-    });
-    el.modalBody.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; });
-  }
-
-  function closeModal(opts) {
-    opts = opts || {};
-    if (!state.currentId) return;
-    destroyMedia();
-    closeLightbox(true);
-    el.modalBody.innerHTML = '';
-    state.currentId = null;
-    el.modal.classList.remove('is-open');
-    lockScroll(false);
-    restoreFocus();
-    el.modal.setAttribute('aria-hidden', 'true');
-    clearTimeout(modalHideTimer);
-    modalHideTimer = setTimeout(() => { if (!state.currentId) el.modal.hidden = true; }, 220);
-    if (!opts.keepHash) clearHash();
-  }
-
-  function restoreFocus() {
-    const target = state.lastFocus;
-    if (target && document.contains(target) && typeof target.focus === 'function') {
-      target.focus({ preventScroll: true });
-    } else if (el.search) {
-      el.search.focus({ preventScroll: true });
-    }
-    state.lastFocus = null;
-  }
-
-  function stepModal(dir) {
-    const list = filtered.length ? filtered : works;
-    if (list.length < 2) return;
-    const pos = list.findIndex(w => w.id === state.currentId);
-    const next = list[(pos + dir + list.length) % list.length];
-    openModal(next.id, { history: 'replace' });
-  }
-
-  /* ---------------- 大图查看器 ---------------- */
-  function openLightbox(work, index) {
-    const images = lightboxImages(work);
+  function showGallery(work) {
+    const images = frames(work);
     if (!images.length) return;
-    state.lightbox = { images, index: Math.max(0, Math.min(index || 0, images.length - 1)), trigger: document.activeElement };
-    el.lightbox.hidden = false;
-    renderLightbox();
-    el.lightboxClose.focus({ preventScroll: true });
+    const thumbs = images.map((src, i) =>
+      `<button data-frame="${i}" aria-label="查看图片 ${i + 1}"><img src="${escape(src)}" alt=""></button>`);
+    media.innerHTML = `<button class="zoom-image" aria-label="查看大图"><img alt="">${icon('Maximize2', 18)}</button>
+      ${images.length > 1 ? `<div class="thumbs">${thumbs.join('')}</div>` : ''}`;
+    setFrame(0);
   }
-
-  function renderLightbox() {
-    const lb = state.lightbox;
-    el.lightboxImg.src = lb.images[lb.index];
-    el.lightboxImg.alt = '第 ' + (lb.index + 1) + ' 张图片';
-    const multi = lb.images.length > 1;
-    el.lightboxPrev.hidden = !multi;
-    el.lightboxNext.hidden = !multi;
-    el.lightboxCounter.textContent = multi ? (lb.index + 1) + ' / ' + lb.images.length : '';
-    // 预加载相邻图片
-    [lb.index + 1, lb.index - 1].forEach(i => {
-      const src = lb.images[(i + lb.images.length) % lb.images.length];
-      if (src && multi) { const img = new Image(); img.src = src; }
+  function setFrame(index) {
+    const images = frames(current);
+    imageIndex = wrap(index, images.length);
+    const image = $('.zoom-image img', media);
+    image.src = images[imageIndex];
+    image.alt = current.title + ' ' + (imageIndex + 1);
+    $$('[data-frame]', media).forEach(btn => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.frame) === imageIndex));
     });
+    if (lightbox.open) {
+      const large = $('img', lightbox);
+      large.src = image.src;
+      large.alt = image.alt;
+      $('.pager', lightbox).hidden = images.length < 2;
+      $('.pager span', lightbox).textContent = `${imageIndex + 1} / ${images.length}`;
+    }
   }
 
-  function stepLightbox(dir) {
-    const lb = state.lightbox;
-    if (lb.images.length < 2) return;
-    lb.index = (lb.index + dir + lb.images.length) % lb.images.length;
-    renderLightbox();
+  function showDetail(work) {
+    current = work;
+    clearMedia();
+    if (work.isVideo) showMovie(work);
+    else showGallery(work);
+    const paragraphs = [work.description, ...(work.content || '').split(/\n\s*\n/)]
+      .filter(Boolean).map(t => `<p>${escape(t)}</p>`).join('');
+    const stack = work.tools.length ? `<div class="tools"><strong>${work.isVideo ? '创作工具' : '技术栈'}</strong>${chips(work.tools)}</div>` : '';
+    $('.detail-content', detail).innerHTML = `
+      <div class="detail-meta">
+        <span>${labels.get(work.category)}${work.sample ? ' · 示例' : ''}</span>
+        ${work.date ? `<time datetime="${escape(work.date)}">${escape(work.date.replaceAll('-', '.'))}</time>` : ''}
+        ${work.duration ? `<time>${escape(work.duration)}</time>` : ''}
+        <button class="share" aria-live="polite">${icon('Link2')}复制链接</button>
+      </div>
+      <h2 id="detail-title">${escape(work.title)}</h2>
+      ${paragraphs}${stack}
+      ${work.links.length ? `<div class="project-links">${externalLinks(work.links)}</div>` : ''}`;
+    $('.detail-scroll', detail).scrollTop = 0;
+    const index = selection.indexOf(work);
+    $('.pager span', detail).textContent = `${two(index + 1)} / ${two(selection.length)}`;
+    $$('[data-step]', detail).forEach(btn => { btn.disabled = selection.length < 2; });
+    if (!detail.open) detail.showModal();
+  }
+  function openWork(work, fromFeatured) {
+    selection = fromFeatured ? highlights : visible;
+    history.pushState({ workOverlay: true, fromFeatured }, '', workHash(work));
+    showDetail(work);
+  }
+  function stepDetail(direction) {
+    if (selection.length < 2) return;
+    const next = selection[wrap(selection.indexOf(current) + direction, selection.length)];
+    history.replaceState(history.state, '', workHash(next));
+    showDetail(next);
+  }
+  function dismissDetail() {
+    if (lightbox.open) lightbox.close();
+    detail.close();
+    clearMedia();
+    current = null;
+  }
+  function closeDetail() {
+    if (history.state?.workOverlay) {
+      history.back();
+    } else {
+      // 直接访问分享地址时，不退回访问者的上一个网站。
+      dismissDetail();
+      history.replaceState(null, '', category === 'all' ? location.pathname + location.search : '#works');
+      if (category !== 'all') scrollToSection(workSection);
+    }
   }
 
-  function closeLightbox(silent) {
-    if (el.lightbox.hidden) return;
-    el.lightbox.hidden = true;
-    el.lightboxImg.removeAttribute('src');
-    const trigger = state.lightbox.trigger;
-    state.lightbox = { images: [], index: 0, trigger: null };
-    if (!silent && trigger && document.contains(trigger)) trigger.focus({ preventScroll: true });
+  function restoreLocation() {
+    const next = categoryFromURL();
+    if (category !== next) {
+      category = next;
+      renderResults();
+    }
+    const work = linkedWork();
+    if (!work && current) dismissDetail();
+    if (work && work !== current) {
+      if (lightbox.open) lightbox.close();
+      const list = history.state?.fromFeatured ? highlights : visible;
+      selection = list.includes(work) ? list : works;
+      showDetail(work);
+    }
   }
-
-  /* ---------------- URL Hash（分享链接 / 浏览器前进后退） ---------------- */
-  function parseHash() {
-    const m = /^#w-(.+)$/.exec(location.hash);
-    if (!m) return null;
-    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
-  }
-  function setHash(id, push) {
-    const hash = '#w-' + encodeURIComponent(id);
+  async function copyShareURL(button) {
+    const href = location.href;
     try {
-      if (push) history.pushState(null, '', hash); else history.replaceState(null, '', hash);
-    } catch (e) {
-      location.hash = hash;
+      await navigator.clipboard.writeText(href);
+      button.innerHTML = icon('Check') + '已复制';
+      setTimeout(() => { button.innerHTML = icon('Link2') + '复制链接'; }, 1800);
+    } catch {
+      const input = document.createElement('input');
+      input.setAttribute('aria-label', '作品链接');
+      input.readOnly = true;
+      input.value = href;
+      button.replaceWith(input);
+      input.select();
     }
   }
-  function clearHash() {
-    try {
-      history.replaceState(null, '', location.pathname + location.search);
-    } catch (e) {
-      if (location.hash) location.hash = '';
-    }
-  }
 
-  function onHashChange() {
-    const id = parseHash();
-    if (id === null) {                       // 返回到无 hash 的历史记录 → 关闭弹窗
-      if (state.currentId) closeModal({ keepHash: true });
-      return;
-    }
-    if (!works.some(w => w.id === id)) {     // 无效链接
-      clearHash();
-      if (state.currentId) closeModal({ keepHash: true });
-      return;
-    }
-    if (id !== state.currentId) openModal(id, { history: 'none' });
-  }
-
-  /* ---------------- 键盘 ---------------- */
-  function trapFocus(container, e) {
-    const focusables = Array.from(container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
-      .filter(node => node.offsetParent !== null || node === document.activeElement);
-    if (!focusables.length) return;
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = document.activeElement;
-    if (e.shiftKey && (active === first || !container.contains(active))) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && (active === last || !container.contains(active))) { e.preventDefault(); first.focus(); }
-  }
-
-  function onKeydown(e) {
-    if (!el.lightbox.hidden) {
-      if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
-      else if (e.key === 'Tab') trapFocus(el.lightbox, e);
-      return;
-    }
-    if (!state.currentId) return;
-    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
-    if (e.key === 'Tab') { trapFocus(el.modalDialog, e); return; }
-    // 焦点在 <video> 原生控件上时，方向键交给播放器
-    if (e.target && e.target.closest && e.target.closest('video')) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); stepModal(-1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); stepModal(1); }
-  }
-
-  /* ---------------- 邮箱复制 ---------------- */
-  function legacyCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    ta.remove();
-    return ok;
-  }
-
-  async function copyEmail() {
-    const email = CONFIG.email;
-    if (!email) return;
-    let ok = false;
-    if (navigator.clipboard && window.isSecureContext) {
-      try { await navigator.clipboard.writeText(email); ok = true; } catch (e) { ok = false; }
-    }
-    if (!ok) ok = legacyCopy(email);
-    toast(ok ? '邮箱已复制：' + email : '复制失败，邮箱：' + email);
-  }
-
-  /* ---------------- 事件绑定 ---------------- */
-  function onGalleryClick(e) {
-    const favBtn = e.target.closest('[data-fav]');
-    if (favBtn) { toggleFav(favBtn.dataset.fav); return; }
-    const openBtn = e.target.closest('[data-open]');
-    if (openBtn) openModal(openBtn.dataset.open);
-  }
-
-  function onEmptyClick(e) {
-    const btn = e.target.closest('[data-empty-action]');
-    if (!btn) return;
-    if (btn.dataset.emptyAction === 'reset') {
-      state.query = '';
-      el.search.value = '';
-      el.searchClear.hidden = true;
-    }
-    state.filter = 'all';
-    renderTabs();
-    renderGallery();
-  }
-
-  function onLightboxClick(e) {
-    if (e.target.closest('#lightbox-prev')) { stepLightbox(-1); return; }
-    if (e.target.closest('#lightbox-next')) { stepLightbox(1); return; }
-    if (e.target.closest('#lightbox-close')) { closeLightbox(); return; }
-    closeLightbox();     // 点击空白处或图片本身关闭
-  }
-
-  function bindEvents() {
-    el.tabs.forEach(btn => btn.addEventListener('click', () => {
-      state.filter = btn.dataset.filter || 'all';
-      renderTabs();
-      renderGallery();
-    }));
-
-    el.search.addEventListener('input', () => {
-      const value = el.search.value;
-      el.searchClear.hidden = !value;
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { state.query = value; renderGallery(); }, 80);
-    });
-    el.search.addEventListener('search', () => {     // 部分浏览器原生「清除」按钮
-      state.query = el.search.value;
-      el.searchClear.hidden = !state.query;
-      renderGallery();
-    });
-    el.searchClear.addEventListener('click', () => {
-      state.query = '';
-      el.search.value = '';
-      el.searchClear.hidden = true;
-      renderGallery();
-      el.search.focus();
-    });
-
-    el.viewBtns.forEach(btn => btn.addEventListener('click', () => {
-      state.view = btn.dataset.view === 'list' ? 'list' : 'grid';
-      storageSet(LS_VIEW, state.view);
-      renderViewToggle();
-      renderGallery();
-    }));
-
-    el.gallery.addEventListener('click', onGalleryClick);
-    el.empty.addEventListener('click', onEmptyClick);
-    el.emailBtn.addEventListener('click', copyEmail);
-
-    el.modal.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
-    el.modalBody.addEventListener('click', e => {
-      const target = e.target.closest('[data-lightbox]');
-      if (target) openLightbox(currentWork(), Number(target.dataset.lightbox));
-    });
-    el.modalBody.addEventListener('keydown', e => {
-      const target = e.target.closest('[data-lightbox]');
-      if (target && (e.key === 'Enter' || e.key === ' ')) {
+  function bindDialogs() {
+    $$('[data-contact]').forEach(btn => btn.addEventListener('click', () => $('#contacts').showModal()));
+    $$('dialog').forEach(dialog => {
+      const close = () => dialog === detail ? closeDetail() : dialog.close();
+      const step = direction => {
+        if (dialog === detail) stepDetail(direction);
+        if (dialog === lightbox) setFrame(imageIndex + direction);
+      };
+      dialog.addEventListener('cancel', e => {
         e.preventDefault();
-        openLightbox(currentWork(), Number(target.dataset.lightbox));
+        close();
+      });
+      dialog.addEventListener('click', e => {
+        if (e.target === dialog || e.target.closest('[data-close], .lightbox img')) return close();
+        const arrow = e.target.closest('[data-step]');
+        if (arrow) step(Number(arrow.dataset.step));
+      });
+      dialog.addEventListener('keydown', e => {
+        if (e.target.closest('video, input') || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+        e.preventDefault();
+        step(e.key === 'ArrowRight' ? 1 : -1);
+      });
+    });
+    detail.addEventListener('click', e => {
+      const thumb = e.target.closest('[data-frame]');
+      if (thumb) setFrame(Number(thumb.dataset.frame));
+      if (e.target.closest('.zoom-image')) {
+        lightbox.showModal();
+        setFrame(imageIndex);
+      }
+      if (e.target.closest('[data-embed]')) showMovie(current, true);
+      const share = e.target.closest('.share');
+      if (share) copyShareURL(share);
+    });
+  }
+
+  const navLinks = $$('nav a');
+  const header = $('.topbar');
+  const about = $('#about');
+  const backTop = $('.back-top');
+  function updateNavigation() {
+    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+    const worksTop = workSection.getBoundingClientRect().top;
+    const atAbout = about.getBoundingClientRect().top < 150 ||
+      (end && (worksTop < header.offsetHeight - 2 || location.hash === '#about'));
+    const anchor = atAbout ? '#about' : worksTop < 155 || end ? '#works' : '#top';
+    for (const a of navLinks) {
+      if (a.hash === anchor) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    }
+    backTop.hidden = scrollY <= 700;
+  }
+
+  function bindPage() {
+    $('#theme').addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme !== 'light');
+      save(keys.theme, document.documentElement.dataset.theme);
+    });
+    tabs.forEach(btn => btn.addEventListener('click', () => chooseCategory(btn.dataset.filter)));
+    $$('[data-view]').forEach(btn => btn.addEventListener('click', () => {
+      renderView(btn.dataset.view);
+      save(keys.view, btn.dataset.view);
+    }));
+    $('#skip-featured').addEventListener('click', () => {
+      scrollToSection(toolbar);
+      tabs[0].focus({ preventScroll: true });
+    });
+    search.addEventListener('input', runSearch);
+    $('#search-clear').addEventListener('click', () => {
+      search.value = '';
+      runSearch();
+      search.focus({preventScroll: true});
+    });
+    $('#reset').addEventListener('click', () => {
+      search.value = '';
+      chooseCategory('all');
+      const target = featured.hidden ? tabs[0] : $('#skip-featured');
+      target.focus({preventScroll: true});
+    });
+    workSection.addEventListener('click', e => {
+      const button = e.target.closest('[data-open]');
+      if (button) openWork(workById.get(button.dataset.open), featured.contains(button));
+    });
+    document.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || $('dialog[open]')) return;
+      if (e.target === search) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          search.value = '';
+          runSearch();
+          search.blur();
+        }
+      } else if (e.key === '/') {
+        e.preventDefault();
+        search.focus({preventScroll: true});
+        revealSearch();
       }
     });
-    el.modalPrev.addEventListener('click', () => stepModal(-1));
-    el.modalNext.addEventListener('click', () => stepModal(1));
-
-    el.lightbox.addEventListener('click', onLightboxClick);
-    document.addEventListener('keydown', onKeydown);
-    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('scroll', updateNavigation, {passive: true});
+    window.addEventListener('resize', updateNavigation);
+    window.addEventListener('popstate', restoreLocation);
+    window.addEventListener('hashchange', restoreLocation);
   }
 
-  /* ---------------- 初始化 ---------------- */
-  function cacheEls() {
-    el.brand = byId('brand');
-    el.heroName = byId('hero-name');
-    el.heroRole = byId('hero-role');
-    el.heroBio = byId('hero-bio');
-    el.statAll = byId('stat-all');
-    el.statVideo = byId('stat-video');
-    el.statProject = byId('stat-project');
-    el.worksTotal = byId('works-total');
-    el.emailBtn = byId('email-btn');
-    el.emailText = byId('email-text');
-    el.heroSocials = byId('hero-socials');
-    el.footerSocials = byId('footer-socials');
-    el.footerName = byId('footer-name');
-    el.year = byId('year');
-    el.tabs = Array.from(document.querySelectorAll('#tabs .tab'));
-    el.search = byId('search');
-    el.searchClear = byId('search-clear');
-    el.viewBtns = Array.from(document.querySelectorAll('#view-toggle button'));
-    el.summary = byId('summary');
-    el.gallery = byId('gallery');
-    el.empty = byId('empty');
-    el.modal = byId('modal');
-    el.modalDialog = byId('modal-dialog');
-    el.modalBody = byId('modal-body');
-    el.modalClose = byId('modal-close');
-    el.modalPrev = byId('modal-prev');
-    el.modalNext = byId('modal-next');
-    el.modalCounter = byId('modal-counter');
-    el.lightbox = byId('lightbox');
-    el.lightboxImg = byId('lightbox-img');
-    el.lightboxClose = byId('lightbox-close');
-    el.lightboxPrev = byId('lightbox-prev');
-    el.lightboxNext = byId('lightbox-next');
-    el.lightboxCounter = byId('lightbox-counter');
-    el.toast = byId('toast');
-  }
+  applyTheme(read(keys.theme) === 'light');
+  renderProfile();
+  startViewfinder();
+  renderView(read(keys.view) === 'list' ? 'list' : 'grid');
+  renderResults();
+  bindPage();
+  bindDialogs();
+  restoreLocation();
 
-  function init() {
-    cacheEls();
-    if (!el.gallery || !el.modal) return;
-    renderIdentity();
-    renderViewToggle();
-    renderAll();
-    bindEvents();
-    const id = parseHash();          // 支持直接打开分享链接 #w-作品ID
-    if (id && works.some(w => w.id === id)) openModal(id, { history: 'none' });
+  // 先完成筛选再定位，避免先显示全部作品。单件作品的分享地址优先打开详情。
+  if (!current && (location.hash === '#works' || category !== 'all')) {
+    requestAnimationFrame(() => scrollToSection(workSection));
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
 })();

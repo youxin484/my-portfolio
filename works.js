@@ -1,4 +1,4 @@
-// 修改作品和个人资料后刷新即可。请保留已发布作品的 id，分享链接和收藏会用到它。
+// 直接编辑后刷新。已发布的 id 用于 #w- 分享链接，请保持唯一且不改名。
 window.PORTFOLIO_CONFIG = {
   "name": "抽刀断水水水仙",
   "role": "影像创作者 · 独立开发者",
@@ -18,12 +18,19 @@ window.PORTFOLIO_CONFIG = {
   "credit": "https://vibefather.ai/t/engineering-tech-talk-slide-deck"
 };
 
-// sample 为 true 的条目标记为示例。替换为真实作品时删掉该字段。
+// 按数组顺序展示。新作品放在数组最前面，字段示例见 README.md。
+// category 选 engineering（AI与工程）、game-3d（游戏与3D）或 video（影像）。
+// featured: true 可选，取前 3 条置顶。featuredSummary 可单独写精选卡片摘要。
+// tools 为技术栈，tags 为内容标签。两者均可用于搜索。
+// 外链可写 github、demo 两个 URL，或 links: [{ label: "项目主页", url: "https://…" }]。
+// sample: true 保留“示例”标识，换成真实作品时删掉此字段。
 window.PORTFOLIO_WORKS = [
   {
     "id": "2026-12-06-turing-love",
-    "type": "video",
+    "category": "video",
+    "featured": true,
     "title": "《图灵之恋》",
+    "featuredSummary": "从分镜到成片，用 AI 工作流制作一部讲述人与 AI 关系的短片。",
     "description": "以 AI 与人的关系为题的短片，全流程工作流化生产，从分镜到成片由流水线驱动。",
     "date": "2026-12-06",
     "cover": "assets/covers/work-turing.jpg",
@@ -44,8 +51,10 @@ window.PORTFOLIO_WORKS = [
   },
   {
     "id": "2026-11-29-dadadada-tenshi",
-    "type": "video",
+    "category": "video",
+    "featured": true,
     "title": "《ダダダダ天使》DeepSeek 娘 × AI 模型拟人团",
+    "featuredSummary": "重绘 MV 角色，拆解原片时间轴，让动作和字幕对齐节拍。",
     "description": "把原版 MV 的角色整组换成 DeepSeek 娘与 AI 模型拟人团：静态差分立绘重绘 + 原片时间轴逆向，字幕锐利、BPM 卡点零偏移。",
     "date": "2026-11-29",
     "cover": "assets/covers/work-dadadada.jpg",
@@ -65,8 +74,10 @@ window.PORTFOLIO_WORKS = [
   },
   {
     "id": "2026-11-16-fish-lunch-battle",
-    "type": "video",
+    "category": "video",
+    "featured": true,
     "title": "《大肥鱼的午饭保卫战》· AI 娘小剧场 S01",
+    "featuredSummary": "用 AI 生成画面、合成配音，剪出一场 29 秒的午饭争夺战。",
     "description": "AI 动画小剧场第一集，围绕一条蓝色大肥鱼的午饭展开的短篇故事。",
     "date": "2026-11-16",
     "cover": "assets/covers/work-fish-s01.jpg",
@@ -86,7 +97,7 @@ window.PORTFOLIO_WORKS = [
   },
   {
     "id": "2026-11-16-fish-cloud-canteen",
-    "type": "video",
+    "category": "video",
     "title": "《云端食堂：大肥鱼 vs 龙娘》· AI 娘小剧场 S12",
     "description": "小剧场第十二集，云端食堂里的正面交锋。",
     "date": "2026-11-16",
@@ -107,7 +118,7 @@ window.PORTFOLIO_WORKS = [
   },
   {
     "id": "2026-12-03-city-night",
-    "type": "video",
+    "category": "video",
     "title": "《城市夜行》霓虹氛围短片",
     "description": "用 35mm 定焦拍摄的夜街氛围短片，尝试了一套新的达芬奇调色流程。",
     "date": "2026-12-03",
@@ -129,7 +140,7 @@ window.PORTFOLIO_WORKS = [
   },
   {
     "id": "2026-11-18-product-demo",
-    "type": "video",
+    "category": "video",
     "title": "产品演示动画 · 15s",
     "description": "为一款效率工具制作的产品演示动画，纯 AE 制作，含完整的动效规范。",
     "date": "2026-11-18",
@@ -150,7 +161,7 @@ window.PORTFOLIO_WORKS = [
   },
   {
     "id": "2026-10-26-navmesh-tool",
-    "type": "project",
+    "category": "game-3d",
     "title": "NavMesh 可视化调试工具",
     "description": "为团队开发的导航网格调试工具：实时高亮不可达区域，一键导出报告。",
     "date": "2026-10-26",
@@ -176,7 +187,7 @@ window.PORTFOLIO_WORKS = [
   },
   {
     "id": "2026-09-12-live-subtitle",
-    "type": "project",
+    "category": "engineering",
     "title": "实时字幕桌面助手",
     "description": "基于 Whisper 的本地实时字幕工具，支持会议与游戏内的悬浮字幕显示。",
     "date": "2026-09-12",

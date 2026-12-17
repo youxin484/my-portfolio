@@ -1,18 +1,198 @@
 <!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1016" />
-    <meta name="description" content="抽刀断水水水仙的个人作品集，收录短片、动画、音乐视频和独立开发的工具。" />
-    <link rel="icon" type="image/svg+xml" href="./yg.svg" />
-    <link rel="preload" as="image" href="./assets/camcorder.webp" fetchpriority="high" />
-    <title>抽刀断水水水仙 · 影像创作者与独立开发者</title>
-    <script type="module" crossorigin src="./assets/index-Dqz6W__C.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-ClVZ00RE.css">
-  </head>
-  <body id="top">
-    <div id="root"></div>
-    <script src="./works.js"></script>
-  </body>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1016">
+  <meta name="description" content="抽刀断水水水仙的个人作品集，收录短片、动画、音乐视频和独立开发的工具。">
+  <title>抽刀断水水水仙 · 影像创作者与独立开发者</title>
+  <link rel="icon" type="image/svg+xml" href="./yg.svg">
+  <link rel="preload" as="image" href="./assets/camcorder.webp" fetchpriority="high">
+  <link rel="stylesheet" href="./assets/fonts.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./works.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body id="top">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top"><svg class="icon" width="25" height="25" aria-hidden="true"><use href="#i-Terminal"/></svg><span data-name></span></a>
+      <nav aria-label="主导航">
+        <a href="#top" aria-current="location">首页</a>
+        <a href="#works">作品集</a>
+        <a href="#about">关于我</a>
+      </nav>
+      <button class="theme icon-button" id="theme" aria-label="切换到浅色模式"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-Sun"/></svg></button>
+      <button class="contact-button" data-contact>联系我 <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="profile-title">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <div class="command"><b>$</b> whoami</div>
+          <h1 id="profile-title">你好，我是<span><b data-name></b><i></i></span></h1>
+          <div class="role" id="role"></div>
+          <p id="intro"></p>
+          <div class="actions">
+            <a href="#works" class="button-main">浏览作品 <svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-ArrowDown"/></svg></a>
+          </div>
+        </div>
+        <div class="viewfinder" aria-hidden="true">
+          <svg viewBox="0 0 580 360" class="drafting">
+            <g fill="none" stroke="currentColor">
+              <circle cx="290" cy="180" r="168" stroke-dasharray="2 6" opacity=".4"/>
+              <circle cx="290" cy="180" r="144" opacity=".16"/>
+              <path stroke-dasharray="4 8" d="M0 180H580M290 0V360" opacity=".24"/>
+              <g id="ticks" opacity=".4"></g>
+              <path d="M94 70 h-12m6 -6v12 M503 72h14m-7 -7v14 M62 290h12m-6 -6v12 M460 295h12m-6 -6v12" opacity=".68"/>
+            </g>
+          </svg>
+          <img class="camera" src="./assets/camcorder.webp" width="1536" height="1024" alt="">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <span class="rec"><i></i>REC</span>
+          <time id="timecode">00:00:00:00</time>
+          <div class="fps">4K <span>/</span> 24 FPS</div>
+          <div class="levels"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="portfolio-sections">
+      <section id="works" aria-labelledby="work-title">
+        <div class="wrap">
+          <h2 class="heading" id="work-title"><span>//</span> 作品集 <small>WORKS</small></h2>
+          <section id="featured" aria-labelledby="featured-title" hidden>
+            <div class="featured-head">
+              <h3 id="featured-title"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-Pin"/></svg> 精选项目 <small>/ FEATURED</small></h3>
+              <button id="skip-featured">跳到筛选 <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-ArrowDown"/></svg></button>
+            </div>
+            <div id="featured-grid" class="featured-grid"></div>
+          </section>
+        </div>
+        <div class="tools-bar" id="toolbar">
+          <div class="wrap">
+            <div class="filters" id="tabs" role="group" aria-label="按分类筛选">
+              <button data-filter="all">全部 <span data-count></span></button>
+              <button data-filter="engineering">AI与工程 <span data-count></span></button>
+              <button data-filter="game-3d">游戏与3D <span data-count></span></button>
+              <button data-filter="video">影像 <span data-count></span></button>
+            </div>
+            <div class="utilities">
+              <div class="search" role="search">
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-Search"/></svg>
+                <input type="search" id="search" autocomplete="off" aria-label="搜索作品" placeholder="搜索作品、标签、工具" aria-keyshortcuts="/">
+                <button id="search-clear" aria-label="清除搜索" hidden><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-X"/></svg></button>
+                <kbd aria-hidden="true">/</kbd>
+              </div>
+              <div class="views" role="group" aria-label="视图切换">
+                <button data-view="grid" aria-label="网格视图" title="网格视图"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-LayoutGrid"/></svg></button>
+                <button data-view="list" aria-label="列表视图" title="列表视图"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-List"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="wrap">
+          <p id="summary" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></p>
+          <div id="gallery" class="collection grid"></div>
+          <div class="empty" id="empty" hidden>
+            <svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-SearchX"/></svg>
+            <h3>没有找到匹配的作品</h3>
+            <p>试试其他关键词，或清除筛选条件。</p>
+            <button id="reset">查看全部作品</button>
+          </div>
+          <noscript>请启用 JavaScript 以浏览作品、搜索和筛选。</noscript>
+        </div>
+      </section>
+
+      <section class="wrap about" id="about" aria-labelledby="about-title">
+        <div>
+          <h2 class="heading" id="about-title"><span>//</span> 关于我 <small>ABOUT</small></h2>
+          <p id="bio"></p>
+          <button data-contact>联系我 <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-ArrowUpRight"/></svg></button>
+        </div>
+        <dl class="counts">
+          <div><dt>全部作品</dt><dd id="stat-all"></dd></div>
+          <div><dt>影像</dt><dd id="stat-video"></dd></div>
+          <div><dt>技术项目</dt><dd id="stat-tech"></dd></div>
+        </dl>
+      </section>
+    </div>
+    <a class="back-top icon-button" href="#top" aria-label="回到顶部" hidden><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-ChevronUp"/></svg></a>
+  </main>
+  <footer id="contact">
+    <div class="wrap">
+      <a class="brand" href="#top"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-Terminal"/></svg><span data-name></span></a>
+      <span>© <span id="year"></span> <span data-name></span></span>
+      <a class="credit" href="https://vibefather.ai/t/engineering-tech-talk-slide-deck" target="_blank" rel="noopener noreferrer">Template by VibeFather</a>
+      <div class="socials"></div>
+    </div>
+  </footer>
+
+  <dialog class="contacts" id="contacts" aria-labelledby="contact-title">
+    <div class="inside">
+      <button class="exit icon-button" aria-label="关闭" data-close><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-X"/></svg></button>
+      <h2 class="heading" id="contact-title"><span>//</span> 联系我</h2>
+      <p>想聊聊某个作品？欢迎在 GitHub 或 Bilibili 找我。</p>
+      <div class="socials"></div>
+      <a class="email" hidden></a>
+    </div>
+  </dialog>
+
+  <dialog class="detail" id="detail" aria-labelledby="detail-title">
+    <div class="inside">
+      <button class="exit icon-button" aria-label="关闭" data-close><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-X"/></svg></button>
+      <div class="detail-scroll">
+        <div class="media"></div>
+        <div class="detail-content"></div>
+      </div>
+      <div class="pager">
+        <button data-step="-1"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-ChevronLeft"/></svg>上一个作品</button>
+        <span aria-live="polite"></span>
+        <button data-step="1">下一个作品<svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-ChevronRight"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="lightbox" id="lightbox" aria-label="大图查看">
+    <div class="inside">
+      <button class="exit icon-button" aria-label="关闭" data-close><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-X"/></svg></button>
+      <img alt="">
+      <div class="pager">
+        <button data-step="-1" aria-label="上一张"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-ChevronLeft"/></svg></button>
+        <span aria-live="polite"></span>
+        <button data-step="1" aria-label="下一张"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-ChevronRight"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <!-- Lucide 图标随站点提供，许可见 THIRD-PARTY-NOTICES.txt。 -->
+  <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-Terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+    <symbol id="i-Camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-CodeXml" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+    <symbol id="i-Github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-Sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-Moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-TvMinimalPlay" viewBox="0 0 24 24"><path d="M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z"/><path d="M7 21h10"/><rect width="20" height="14" x="2" y="3" rx="2"/></symbol>
+    <symbol id="i-ArrowDown" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+    <symbol id="i-ArrowUpRight" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-Pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-Search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-SearchX" viewBox="0 0 24 24"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-LayoutGrid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+    <symbol id="i-List" viewBox="0 0 24 24"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+    <symbol id="i-ChevronUp" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-ChevronLeft" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-Film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol>
+    <symbol id="i-Boxes" viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/></symbol>
+    <symbol id="i-Play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-Link2" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol>
+    <symbol id="i-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-Maximize2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol>
+    <symbol id="i-ExternalLink" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-Gamepad2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></symbol>
+  </svg>
+</body>
 </html>
