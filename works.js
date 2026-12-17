@@ -187,13 +187,22 @@ window.PORTFOLIO_WORKS = [
     "category": "game-3d",
     "featured": false,
     "title": "Blender 4.2 EEVEE Next 风格化三渲二渲染管线",
-    "description": "面向二次元风格的高还原实时三渲二管线，实现 Face SDF、LightMap、Ramp LUT 与多格式动作批量渲染。",
+    "description": "用一记 360° 高位旋风踢，测试高速转身时的面部切影、轮廓亮边与跟焦。另附三角色双光照对比。",
     "date": "2026-12",
     "cover": "assets/covers/blender-eevee-next.webp",
     "videoType": "mp4",
-    "videoUrl": "assets/videos/blender-eevee-next.mp4",
-    "duration": "00:18",
+    "videoLabel": "旋风踢",
+    "videoUrl": "assets/videos/A_taila_spinkick_cine.mp4",
+    "poster": "assets/covers/taila-spinkick-f49.webp",
+    "muted": true,
+    "loop": true,
+    "duration": "00:04",
+    "alternateVideos": [
+      {"videoLabel": "光照对比", "videoUrl": "assets/videos/blender-eevee-next.mp4", "duration": "00:18", "muted": true}
+    ],
+    "galleryLabel": "关键帧与图集",
     "gallery": [
+      { "src": "assets/covers/taila-keyframes.webp", "original": "assets/covers/A_taila_spinkick_cine_keyframes.png", "caption": "Taila · 电影镜头与水平机位" },
       { "src": "assets/covers/eevee-anby-studio.webp", "caption": "安比 · 棚拍光" },
       { "src": "assets/covers/eevee-belle-studio.webp", "caption": "铃 · 棚拍光" },
       { "src": "assets/covers/eevee-miyabi-studio.webp", "caption": "星见雅 · 棚拍光" },
@@ -214,7 +223,11 @@ window.PORTFOLIO_WORKS = [
       "Face SDF",
       "Python"
     ],
-    "content": "18 秒无声演示依次展示安比、铃和星见雅的全身与近景动作。左侧为棚拍光，右侧为霓虹夜景，两侧机位与动作同步。\n\n在 Blender 4.2 EEVEE Next 下实现 Face SDF、4 通道 LightMap、8 行 Ramp LUT、MatCap、屏幕空间深度边缘光与自适应反面挤出描边\n\n支持 .vmd / .fbx / Pose JSON 等动作数据自动绑定与双光照预设（棚拍 / 霓虹夜景）\n\n完成 1080p 24fps 864 帧多角色动作基准测试与防闪烁验证",
+    "content": "三段式电影运镜从 45 mm 缓推起势，切至 28 mm 低机位弧形绕拍。第 49 帧踢至顶点，前后两帧减速并加入微震，落地后以 58 mm 半身定格。f/3.6 浅景深跟随头部和躯干。\n\nFace SDF 随转身完成全周动态切影。屏幕空间亮边通过深度差提取轮廓并抑制闪烁，配合自适应描边、四通道 LightMap、八行 Ramp LUT 和 MatCap。支持 VMD、FBX 与 Pose JSON 动作批量渲染。\n\n切到「光照对比」，可同步查看棚拍光和霓虹夜景下的全身与近景。三角色共测试 864 帧，1080p、24 fps。\n\n非商业技术演示。Taila 模型由 Partaevil 创作，按 CC BY 4.0 使用，调整了动作、服装接缝、绑定、材质、灯光与镜头。光照对比中的安比、铃和星见雅来自 miHoYo《绝区零》，模型制作由观海子完成。",
+    "credits": [
+      {"label":"Taila – Original Work · Partaevil", "url":"https://sketchfab.com/3d-models/taila-original-work-8ae231b61fc34827be30e2a1edc5b811"},
+      {"label":"CC BY 4.0", "url":"https://creativecommons.org/licenses/by/4.0/"}
+    ],
     "links": []
   },
   {

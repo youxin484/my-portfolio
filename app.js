@@ -73,7 +73,7 @@
     return {
       ...raw, category, tags, tools, haystack,
       id: String(raw.id || `work-${index + 1}`),
-      images, links: projectLinks(raw),
+      images, links: projectLinks(raw), credits: projectLinks({ links: raw.credits }),
       playable, isVideo: category === 'video' || raw.type === 'video' || playable
     };
   }
@@ -310,7 +310,7 @@
   function poster(work, failed = false) {
     const message = failed ? '视频加载失败，请稍后重试' : '暂无可播放的视频';
     return `<div class="offline">
-      ${work.cover ? `<img src="${escape(work.cover)}" alt="${escape(work.title)}">` : ''}
+      ${work.poster || work.cover ? `<img src="${escape(work.poster || work.cover)}" alt="${escape(work.title)}">` : ''}
       ${videoEmbed(work) ? `<button class="button-main" data-embed>${icon('Play')}播放备用视频</button>` : `<span>${message}</span>`}
     </div>`;
   }
@@ -325,7 +325,9 @@
       video.controls = true;
       video.autoplay = true;
       video.playsInline = true;
-      video.setAttribute('aria-label', work.title);
+      video.defaultMuted = video.muted = Boolean(work.muted);
+      video.loop = Boolean(work.loop);
+      video.setAttribute('aria-label', [work.title, work.videoLabel].filter(Boolean).join(' · '));
       if (work.poster || work.cover) video.poster = work.poster || work.cover;
       video.addEventListener('error', () => {
         if (video.isConnected) player.innerHTML = poster(work, true);
@@ -336,32 +338,37 @@
       player.innerHTML = poster(work);
     }
   }
-  function clearMedia() {
+  function releaseVideo() {
     const video = $('video', media);
     if (video) {
       video.pause();
       video.removeAttribute('src');
       video.load();
     }
+  }
+  function clearMedia() {
+    releaseVideo();
     media.replaceChildren();
   }
   function showMedia(work) {
     if (!work.playable) return showGallery(work);
-    if (!work.videoUrl || !work.images.length) return showMovie(work);
+    const clips = [work, ...array(work.alternateVideos).filter(clip => clip.videoUrl)
+      .map(clip => ({ title: work.title, cover: work.cover, ...clip }))];
+    if (!work.videoUrl || (!work.images.length && clips.length === 1)) return showMovie(work);
 
     media.innerHTML = `<div class="media-switch" role="group" aria-label="作品媒体">
-      <button aria-controls="movie-panel" aria-pressed="true">${icon('Film', 16)}演示视频</button>
-      <button aria-controls="gallery-panel" aria-pressed="false">${icon('LayoutGrid', 15)}渲染图集 <span>${work.images.length}</span></button>
+      ${clips.map((clip, i) => `<button aria-controls="movie-panel" aria-pressed="${i === 0}" data-clip="${i}">${icon(i ? 'Camera' : 'Film', 16)}${escape(clip.videoLabel || '演示视频')}</button>`).join('')}
+      ${work.images.length ? `<button aria-controls="gallery-panel" aria-pressed="false">${icon('LayoutGrid', 15)}${escape(work.galleryLabel || '渲染图集')} <span>${work.images.length}</span></button>` : ''}
     </div>
     <div id="movie-panel"></div>
     <div id="gallery-panel" hidden></div>`;
     const movie = $('#movie-panel', media);
     const gallery = $('#gallery-panel', media);
     const buttons = $$('.media-switch button', media);
-    let resume = false;
+    let resume = false, active = 0;
     showMovie(work);
 
-    // 保留同一播放器和选中的静帧，首次切到图集时才请求图片。
+    // 切到图集时保留进度。只有选择另一段视频才释放旧资源。
     function selectPanel(button) {
       if (button.getAttribute('aria-pressed') === 'true') return;
       const viewImages = button.getAttribute('aria-controls') === gallery.id;
@@ -379,7 +386,14 @@
       gallery.hidden = !viewImages;
       buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
       if (!viewImages) {
-        if (!movie.childElementCount) showMovie(work, true);
+        const next = Number(button.dataset.clip);
+        if (active !== next) {
+          releaseVideo();
+          active = next;
+          showMovie(clips[active]);
+          const duration = $('[data-duration]', detail);
+          if (duration) duration.textContent = clips[active].duration || '';
+        } else if (!movie.childElementCount) showMovie(clips[active], true);
         else if (resume && video) video.play().catch(() => { /* 保留原生播放控件。 */ });
       }
     }
@@ -422,7 +436,7 @@
       displayFrame(lightbox);
       const original = $('.original-image', lightbox);
       original.hidden = !current.gallery?.length;
-      if (!original.hidden) original.href = src;
+      if (!original.hidden) original.href = images[imageIndex].original || src;
       else original.removeAttribute('href');
       $('.pager', lightbox).hidden = images.length < 2;
       $('.pager span', lightbox).textContent = caption ? `${caption}　${position}` : position;
@@ -440,11 +454,13 @@
       <div class="detail-meta">
         <span>${labels.get(work.category)}</span>
         ${work.date ? `<time datetime="${escape(work.date)}">${escape(work.date.replaceAll('-', '.'))}</time>` : ''}
-        ${work.duration ? `<time>${escape(work.duration)}</time>` : ''}
+        ${work.duration ? `<time data-duration>${escape(work.duration)}</time>` : ''}
         <button class="share" aria-live="polite">${icon('Link2')}复制链接</button>
       </div>
       <h2 id="detail-title">${escape(work.title)}</h2>
-      ${paragraphs}${stack}
+      ${paragraphs}
+      ${work.credits.length ? `<div class="project-links">${externalLinks(work.credits)}</div>` : ''}
+      ${stack}
       ${work.links.length ? `<div class="project-links">${externalLinks(work.links)}</div>` : ''}`;
     $('.detail-scroll', detail).scrollTop = 0;
     const index = selection.indexOf(work);
@@ -533,7 +549,8 @@
         e.preventDefault();
         const direction = e.key === 'ArrowRight' ? 1 : -1;
         if (e.target.closest('.media-switch')) {
-          const button = $('.media-switch button[aria-pressed=false]', media);
+          const buttons = $$('.media-switch button', media);
+          const button = buttons[wrap(buttons.indexOf(e.target.closest('button')) + direction, buttons.length)];
           button.focus();
           button.click();
         } else if (e.target.closest('#gallery-panel')) {
