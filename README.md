@@ -19,10 +19,11 @@
 - 非 `all` 的有效参数会定位到作品区。`?category=all` 从首页开始，`?category=all#works` 直接展示精选。
 - 手动切换分类时更新当前地址，保留其他查询参数。切回全部会移除 `category` 和 `tab`。搜索词只保留在当前页面。
 - 弹窗的“复制链接”可分享具体作品，例如 [《图灵之恋》](https://my-portfolio-chh.pages.dev/#w-2026-12-06-turing-love)。请保持已发布的 `id` 不变。
-- 技术项目包括 ktv-pipeline、song-mms-aligner、3895 和 Blender 三渲二管线。影像分类中《城市夜行》和产品演示动画仍有“示例”标识，替换成真实作品后再去掉 `sample`。
+- 技术项目包括 ktv-pipeline、song-mms-aligner、3895、Blender 三渲二管线和 [Jamie 角色 Mod](https://my-portfolio-chh.pages.dev/?category=game-3d#w-2026-12-jamie-mod)。
 
 ## 项目封面
 
+- Jamie 角色 Mod 使用 [Nexus Mods 发布页](https://www.nexusmods.com/drunkengoddessreflux/mods/64) 的合成演示图，保存为 `assets/covers/jamie-mod.webp`。以后换成实机截图时，更新 `cover` 并移除 `coverLabel`。
 - ktv-pipeline 和 song-mms-aligner 使用生成的 16∶9 管线架构与声学对齐示意图。卡片分别链接到源代码和 B 站成片频道、模型权重和推理代码。
 - 3895 使用 Unity PlayMode 的实机截图。起始房间为封面，详情图集按起始房间、冰面机关、祭坛、精英守卫、通关的顺序展示。五张图均为 960×540 无损 WebP。
 - Blender 暂用生成的管线示意封面。替换时把真实渲染帧存到 `assets/covers/`，在 `works.js` 的 `2026-12-blender-eevee-next` 条目下更新 `cover`。文件名不再以 `-diagram.webp` 结尾时，卡片、详情和大图上的示意图角标会自动消失。
@@ -85,7 +86,7 @@
 | `content`、`images` | 详情正文和可放大的截图。未填截图时使用封面。 |
 | `videoType` | MP4 填 `videoUrl`，Bilibili 填 `bvid`，YouTube 填 `youtubeId`。每件作品只填一类来源。 |
 | `duration`、`poster` | 可选。时长角标和 MP4 海报，未填海报时使用封面。 |
-| `sample` | 只有示例条目才设为 `true`。无可用视频源的示例只展示封面和说明。 |
+| `coverLabel` | 可选的封面角标，如“合成演示”。卡片、详情和大图只在展示这张封面时显示角标。 |
 
 ## 维护与预览
 

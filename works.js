@@ -24,8 +24,37 @@ window.PORTFOLIO_CONFIG = {
 // tools 为完整技术栈，技术项目可用 tags 提供 4 个短标签。两者均可用于搜索。
 // 以 -diagram.webp 结尾的临时封面会显示“管线示意图”，换成实机帧时使用普通文件名。
 // 外链可写 github、demo 两个 URL，或 links: [{ label: "项目主页", url: "https://…" }]。
-// sample: true 保留“示例”标识，换成真实作品时删掉此字段。
+// coverLabel 可选，指定封面角标。可在卡片、详情和大图中标明合成演示。
 window.PORTFOLIO_WORKS = [
+  {
+    "id": "2026-12-jamie-mod",
+    "category": "game-3d",
+    "featured": false,
+    "title": "《酒鬼女神的酒诡》× 街霸6 Jamie 角色 Mod",
+    "description": "为独立游戏《酒鬼女神的酒诡》制作的 Jamie 替换 Mod，完成多组 2D 逐帧精灵资产重绘、去绿溢透明通道处理与游戏内实装。",
+    "date": "2026-12",
+    "cover": "assets/covers/jamie-mod.webp",
+    "coverLabel": "合成演示",
+    "tags": [
+      "游戏 Mod",
+      "2D 逐帧",
+      "Sprite",
+      "资源替换"
+    ],
+    "tools": [
+      "游戏 Mod",
+      "2D 逐帧动画",
+      "Sprite 管线",
+      "资源替换"
+    ],
+    "content": "将对局、探索和计分板旁的角色替换为 Jamie，重绘对话口型，并为第一人称举杯和饮酒动作换上酒葫芦与白手套。\n\n统一 Q 版日常态与高张力爆发态两套画风，对逐帧精灵图去重，导出无绿边的 RGBA 贴图。\n\n剧情更新新增 147 张动作贴图、18 张剧情插图、8 张结局缩略图、3 张场景画作和 8 段视频。\n\n完成游戏资源打包，在实机上验证角色动作并校准帧节奏。",
+    "links": [
+      {
+        "label": "Nexus Mods",
+        "url": "https://www.nexusmods.com/drunkengoddessreflux/mods/64"
+      }
+    ]
+  },
   {
     "id": "2026-12-ktv-pipeline",
     "category": "engineering",
@@ -235,50 +264,5 @@ window.PORTFOLIO_WORKS = [
     "videoType": "mp4",
     "videoUrl": "assets/videos/fish-s12.mp4",
     "duration": "00:29"
-  },
-  {
-    "id": "2026-12-03-city-night",
-    "category": "video",
-    "featured": false,
-    "title": "《城市夜行》霓虹氛围短片",
-    "description": "用 35mm 定焦拍摄的夜街氛围短片，尝试了一套新的达芬奇调色流程。",
-    "date": "2026-12-03",
-    "cover": "assets/covers/cover-01.svg",
-    "tags": [
-      "短片",
-      "调色",
-      "城市夜景"
-    ],
-    "tools": [
-      "Premiere Pro",
-      "DaVinci Resolve",
-      "Sony A7M4"
-    ],
-    "videoType": "bilibili",
-    "bvid": "BV1GJ411x7h7",
-    "duration": "03:32",
-    "sample": true
-  },
-  {
-    "id": "2026-11-18-product-demo",
-    "category": "video",
-    "featured": false,
-    "title": "产品演示动画 · 15s",
-    "description": "为一款效率工具制作的产品演示动画，纯 AE 制作，含完整的动效规范。",
-    "date": "2026-11-18",
-    "cover": "assets/covers/cover-02.svg",
-    "tags": [
-      "Motion Graphics",
-      "After Effects",
-      "产品演示"
-    ],
-    "tools": [
-      "After Effects",
-      "Illustrator"
-    ],
-    "videoType": "mp4",
-    "duration": "00:15",
-    "sample": true,
-    "sampleUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
   }
 ];

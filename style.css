@@ -154,7 +154,6 @@ nav::after {content:'';height:20px;width:1px;background:var(--line);margin:0 16p
 .featured-grid .card:hover,.featured-grid .card:focus-within{border-color:var(--mint)}
 .featured-badge{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;border-radius:5px;padding:5px 8px;background:#081914ed;border:1px solid #5cf4bf88;color:#64f9c8;font:600 10px/1.2 var(--mono);letter-spacing:.085em}
 .featured-badge i{height:5px;width:5px;border-radius:50%;background:currentColor;box-shadow:0 0 7px #5cf4bfaa}
-.featured-grid .example{left:auto;right:10px}
 .featured-grid .summary .work-name{font-size:18px;line-height:1.45}
 .featured-grid .tags span{color:var(--fg)}
 .featured-grid .summary p{display:block;margin-bottom:15px;text-wrap:pretty}
@@ -208,9 +207,11 @@ nav::after {content:'';height:20px;width:1px;background:var(--line);margin:0 16p
   content:"管线示意图";position:absolute;left:10px;top:10px;pointer-events:none;
   padding:3px 7px;border-radius:4px;background:#07131de8;color:#abf4dc;font:500 11px/1.5 var(--display)
 }
-.duration,.example{background:#070c14b8;color:white;position:absolute;backdrop-filter:blur(10px)}
-.duration,.example{font:500 11px/1.2 var(--mono);display:flex;align-items:center;gap:5px;bottom:10px;right:10px;border-radius:5px;padding:4px 7px}
-.example{inset:10px auto auto 10px;letter-spacing:.02em;font-family:inherit}
+.duration,.cover-label{background:#070c14b8;color:white;position:absolute;backdrop-filter:blur(10px);font:500 11px/1.2 var(--mono);display:flex;align-items:center;gap:5px;bottom:10px;border-radius:5px;padding:4px 7px}
+.duration{right:10px}
+.cover-label{left:10px;background:#07131de8;color:#abf4dc;font:500 11px/1.5 var(--display);pointer-events:none}
+.cover-label:empty{display:none}
+.lightbox .inside:has(.pager:not([hidden])) .cover-label{bottom:66px}
 .play{position:absolute;inset:50% auto auto 50%;display:grid;place-items:center;background:#0c141bbd;backdrop-filter:blur(10px);color:white;border:1px solid #ffffff44;width:48px;height:48px;border-radius:50%;opacity:0;transform:translate(-50%,-40%);transition:opacity .2s,transform .2s}
 @media(hover:hover){
   .card:hover{border-color:var(--edge);box-shadow:0 12px 32px #0002;transform:translateY(-3px)}
@@ -235,6 +236,11 @@ nav::after {content:'';height:20px;width:1px;background:var(--line);margin:0 16p
 .collection.grid:has(.card:nth-child(2):last-child) .work-name{margin-bottom:8px}
 .tags,.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .card-tags{container:badges / inline-size;width:100%;margin-top:auto}
+/* 多列卡片把技术标签对齐到底边，外链独占上一行。 */
+@media(width > 515px){
+  :is(.grid,.featured-grid) .card:not(:only-child) .card-tags:has(+ .project-links){order:1;margin-top:12px}
+  :is(.grid,.featured-grid) .card:not(:only-child) .card-tags + .project-links{margin-top:auto}
+}
 .tags span,.tools span{display:inline-block;border-radius:5px;color:var(--gray);padding:3px 7px;font-size:11px;line-height:1.6;background:var(--control);border:1px solid var(--line)}
 .tags.compact{display:none}
 @container badges (max-width:390px){
@@ -334,6 +340,9 @@ dialog[open]{animation:appear .18s var(--ease)}
 dialog.lightbox{width:min(1250px,96vw)}
 .lightbox .inside{background:var(--stage)}
 .lightbox img{margin:auto;max-height:calc(90dvh - 60px);width:100%;object-fit:contain;cursor:zoom-out}
+@media(width > 1180px){
+  .collection.grid:has(.card:is(:nth-child(3),:nth-child(4n+5)):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (max-width:1180px){
   :root{--pad:4.8vw}
   .hero-inner{gap:3%;min-height:378px}
@@ -441,8 +450,8 @@ dialog.lightbox{width:min(1250px,96vw)}
   .list .open-card{padding:10px;gap:12px}
   .list .cover{width:30%}
   .list .summary .work-name{font-size:14px;line-height:1.5;margin-bottom:0}
-  .list .summary p,.list .cover span:not(.example){display:none}
-  .list .example{left:4px;top:4px;font-size:9px;padding:2px 4px}
+  .list .summary p,.list .cover span:not(.cover-label){display:none}
+  .list .cover-label{left:4px;bottom:4px;font-size:9px;padding:1px 4px}
   .list .cover:has(>img[src$="-diagram.webp"])::after{content:"示意图";left:4px;top:4px;font-size:9px;padding:1px 4px}
   .list .card-meta{gap:5px}
   .list .card-meta time{font-size:10px}

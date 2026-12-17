@@ -209,7 +209,7 @@
     const playable = work.videoUrl || work.bvid || work.youtubeId;
     const heading = pinned ? 'h4' : 'h3';
     const description = (pinned && work.featuredSummary) || work.description;
-    const eager = pinned || (technical.has(slug) && visible.length <= 4);
+    const eager = pinned || (technical.has(slug) && category !== 'all');
     const openLabel = pinned ? '查看精选作品：' : '查看作品：';
     // 标题按钮的点击区延伸至整张卡片。外链为独立的链接，避免在按钮里嵌套交互元素。
     return `<article class="card${pinned ? ' featured-card' : ''}" data-id="${escape(id)}" data-category="${slug}">
@@ -217,7 +217,7 @@
         <div class="cover">
           ${cover ? `<img src="${escape(cover)}" alt="" width="960" height="540" loading="${eager ? 'eager' : 'lazy'}" decoding="async">` : ''}
           ${pinned ? '<span class="featured-badge"><i></i>FEATURED</span>' : ''}
-          ${work.sample ? '<span class="example">示例</span>' : ''}
+          ${work.coverLabel ? `<span class="cover-label">${escape(work.coverLabel)}</span>` : ''}
           ${duration ? `<span class="duration">${playable ? icon('Play', 10, true) : ''}${escape(duration)}</span>` : ''}
           <span class="play">${icon(playable ? 'Play' : work.isVideo ? 'Film' : 'Boxes', 20, Boolean(playable))}</span>
         </div>
@@ -303,15 +303,15 @@
     return '';
   }
   function poster(work, failed = false) {
-    const message = failed ? '视频加载失败，请稍后重试' : (work.sample ? '示例作品 · ' : '') + '暂无可播放的视频';
+    const message = failed ? '视频加载失败，请稍后重试' : '暂无可播放的视频';
     return `<div class="offline">
       ${work.cover ? `<img src="${escape(work.cover)}" alt="${escape(work.title)}">` : ''}
-      ${videoEmbed(work) ? `<button class="button-main" data-embed>${icon('Play')}播放示例视频</button>` : `<span>${message}</span>`}
+      ${videoEmbed(work) ? `<button class="button-main" data-embed>${icon('Play')}播放备用视频</button>` : `<span>${message}</span>`}
     </div>`;
   }
   function showMovie(work, loadEmbed = false) {
     const embed = videoEmbed(work);
-    if (loadEmbed || (embed && !work.sample && !work.videoUrl)) {
+    if (embed && (loadEmbed || !work.videoUrl)) {
       media.innerHTML = `<iframe src="${escape(embed)}" title="${escape(work.title)}"
         allowfullscreen allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     } else if (work.videoUrl) {
@@ -340,23 +340,26 @@
     if (!images.length) return;
     const thumbs = images.map((src, i) =>
       `<button data-frame="${i}" aria-label="查看图片 ${i + 1}"><img src="${escape(src)}" alt=""></button>`);
-    media.innerHTML = `<button class="zoom-image" aria-label="查看大图"><img alt="">${icon('Maximize2', 18)}</button>
+    media.innerHTML = `<button class="zoom-image" aria-label="查看大图"><img alt=""><span class="cover-label"></span>${icon('Maximize2', 18)}</button>
       ${images.length > 1 ? `<div class="thumbs">${thumbs.join('')}</div>` : ''}`;
     setFrame(0);
   }
   function setFrame(index) {
     const images = frames(current);
     imageIndex = wrap(index, images.length);
-    const image = $('.zoom-image img', media);
-    image.src = images[imageIndex];
-    image.alt = current.title + ' ' + (imageIndex + 1);
+    const src = images[imageIndex];
+    function displayFrame(container) {
+      const image = $('img', container);
+      image.src = src;
+      image.alt = current.title + ' ' + (imageIndex + 1);
+      $('.cover-label', container).textContent = src === current.cover ? current.coverLabel || '' : '';
+    }
+    displayFrame($('.zoom-image', media));
     $$('[data-frame]', media).forEach(btn => {
       btn.setAttribute('aria-pressed', String(Number(btn.dataset.frame) === imageIndex));
     });
     if (lightbox.open) {
-      const large = $('img', lightbox);
-      large.src = image.src;
-      large.alt = image.alt;
+      displayFrame(lightbox);
       $('.pager', lightbox).hidden = images.length < 2;
       $('.pager span', lightbox).textContent = `${imageIndex + 1} / ${images.length}`;
     }
@@ -372,7 +375,7 @@
     const stack = work.tools.length ? `<div class="tools"><strong>${work.isVideo ? '创作工具' : '技术栈'}</strong>${chips(work.tools)}</div>` : '';
     $('.detail-content', detail).innerHTML = `
       <div class="detail-meta">
-        <span>${labels.get(work.category)}${work.sample ? ' · 示例' : ''}</span>
+        <span>${labels.get(work.category)}</span>
         ${work.date ? `<time datetime="${escape(work.date)}">${escape(work.date.replaceAll('-', '.'))}</time>` : ''}
         ${work.duration ? `<time>${escape(work.duration)}</time>` : ''}
         <button class="share" aria-live="polite">${icon('Link2')}复制链接</button>
