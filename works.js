@@ -32,12 +32,13 @@ window.PORTFOLIO_WORKS = [
     "category": "video",
     "featured": false,
     "title": "《DEMON'S SHOT》× 街霸6 Jamie ·《酒鬼女神的酒诡》主题曲换角 PV",
-    "description": "《酒鬼女神的酒诡》主题曲《DEMON'S SHOT》换角手书/PV，以 14 组去重 2D 逐帧动画结合 After Effects 工程合成。",
+    "description": "《DEMON'S SHOT》换角手书 PV 完整版。从 Q 版舞步到金焰特写，Jamie 的动作与英文歌词逐拍呼应。",
     "date": "2026-12",
     "cover": "assets/covers/demons-shot-jamie.webp",
+    "coverLabel": "完整版",
     "videoType": "mp4",
-    "videoUrl": "assets/videos/demons-shot-jamie.mp4",
-    "duration": "00:37",
+    "videoUrl": "assets/videos/demons-shot-jamie-full.mp4",
+    "duration": "04:22",
     "tags": [
       "2D 手书",
       "After Effects",
@@ -50,7 +51,7 @@ window.PORTFOLIO_WORKS = [
       "逐帧动画",
       "AI 辅助管线"
     ],
-    "content": "制作 14 组去重 2D 逐帧动画（290 帧），完成绿幕抠像与零绿溢（green_spill_px == 0）RGBA 处理\n\n双档画风融合：Q 版日常/舞蹈镜头 + 高张力透视爆发特写（CA / SA2）\n\n通过 After Effects 2022（136 图层）无头渲染 1080p 24fps 成片，并按原版一拍三/一拍四节奏校准帧率",
+    "content": "为 Jamie 制作 14 组去重 2D 逐帧动画（290 帧），完成绿幕抠像与零绿溢（green_spill_px == 0）RGBA 处理。\n\n高潮段在 After Effects 2022 中用 136 个图层合成，从 Q 版舞蹈切到大透视的 CA / SA2 特写，按原版一拍三、一拍四的节奏校准动作。\n\n全曲沿用原版运镜，逐镜补全被角色遮挡的歌词与装饰笔画。片尾循环播放 8 张白线小杰米原画。全片共 6,276 帧，24 fps。",
     "links": []
   },
   {

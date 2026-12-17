@@ -23,7 +23,7 @@
 
 ## 项目封面
 
-- [《DEMON'S SHOT》换角 PV](https://my-portfolio-chh.pages.dev/?category=video#w-2026-12-demons-shot-jamie) 使用 V4 成片约 1.167 秒处 Jamie 举起酒葫芦的特写。站内播放使用 `assets/videos/demons-shot-jamie.mp4`，保留 1080p、24 fps 和立体声。更新时只提交小于 18 MB 的网页播放版。
+- [《DEMON'S SHOT》换角 PV](https://my-portfolio-chh.pages.dev/?category=video#w-2026-12-demons-shot-jamie) 使用 [B 站投稿](https://www.bilibili.com/video/BV1oNCRzzEHq/) 的横版封面与 V7 全曲成片。站内播放 `assets/videos/demons-shot-jamie-full.mp4`，时长 04:22，保留 720p、24 fps 和 AAC 立体声。只提交小于 22 MB 的网页播放版。
 - Jamie 角色 Mod 使用 [Nexus Mods 发布页](https://www.nexusmods.com/drunkengoddessreflux/mods/64) 的合成演示图，保存为 `assets/covers/jamie-mod.webp`。以后换成实机截图时，更新 `cover` 并移除 `coverLabel`。
 - ktv-pipeline 和 song-mms-aligner 使用 16∶9 管线架构与声学对齐示意图。两者均提供开源代码和 [B 站对齐成片](https://space.bilibili.com/3747573389070018) 链接，song-mms-aligner 还提供 HuggingFace 权重。
 - 3895 使用 Unity PlayMode 的实机截图。起始房间为封面，详情图集按起始房间、冰面机关、祭坛、精英守卫、通关的顺序展示。五张图均为 960×540 无损 WebP。
@@ -111,6 +111,8 @@ python -m http.server 8080 --bind 127.0.0.1
 ## 发布
 
 GitHub 仓库为 `youxin484/my-portfolio`，生产分支为 `main`。Cloudflare Pages 项目为 `my-portfolio`，框架预设选 None，构建命令留空，输出目录为仓库根目录 `/`。提交并推送变更后，Git 集成会自动发布。日常更新作品时只需提交实际改动过的数据和媒体文件。
+
+仅 Jamie 完整版使用 Pages Function 响应视频进度条的 HTTP Range 请求。其他路径仍由 Pages 静态托管。若更改视频文件名，请同步修改 `works.js`、[`_routes.json`](./_routes.json) 和 [函数文件名](./functions/assets/videos/demons-shot-jamie-full.mp4.js)。可在仓库根目录用 `npx wrangler pages dev .` 测试分段播放。
 
 ```sh
 git add works.js assets/covers assets/videos
