@@ -322,6 +322,13 @@ dialog[open]{animation:appear .18s var(--ease)}
 .contacts .social{background:var(--control);font-size:13px;padding:0 13px}
 .detail-scroll{max-height:calc(93dvh - 59px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
 .media{position:relative}
+.media-switch{display:flex;align-items:stretch;gap:22px;padding:0 60px 0 24px;min-height:60px;background:var(--card);border-bottom:1px solid var(--line)}
+.media-switch button{display:flex;align-items:center;gap:7px;position:relative;font-weight:600;font-size:14px;white-space:nowrap;color:var(--gray)}
+.media-switch button:hover{color:var(--fg)}
+.media-switch button[aria-pressed=true]{color:var(--mint)}
+.media-switch button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor}
+.media-switch button:focus-visible{outline-offset:-2px}
+.media-switch span{font:500 11px/1.6 var(--mono);background:var(--control);border-radius:5px;padding-inline:5px}
 .media video,.media iframe,.offline,.zoom-image{display:block;aspect-ratio:16/9;object-fit:contain;width:100%;max-height:54dvh;background:black}
 .offline,.zoom-image{position:relative}
 .offline img,.zoom-image img{width:100%;height:100%;object-fit:contain}
@@ -333,6 +340,32 @@ dialog[open]{animation:appear .18s var(--ease)}
 .thumbs button{flex:0 1 84px;border-radius:6px;overflow:hidden;opacity:.6}
 .thumbs button[aria-pressed=true]{outline:2px solid var(--mint);opacity:1}
 .thumbs img{aspect-ratio:16/9;object-fit:cover}
+#gallery-panel{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:24px;padding:20px 24px;background:var(--stage)}
+#gallery-panel .zoom-image{aspect-ratio:8/9;background:transparent;border-radius:9px;overflow:hidden}
+#gallery-panel .zoom-image img{display:block;border-radius:inherit}
+#gallery-panel .zoom-image svg{right:10px;bottom:10px;width:32px;height:32px;padding:7px;border-radius:50%;color:white;background:#08101bc9}
+.frame-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;font-size:15px}
+.frame-caption span{font:500 12px var(--mono);color:var(--quiet)}
+#gallery-panel .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0;overflow:visible}
+#gallery-panel .thumbs button{opacity:.76;outline-offset:2px}
+#gallery-panel .thumbs button:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1}
+#gallery-panel .thumbs img{width:100%;aspect-ratio:8/9;object-fit:contain}
+#gallery-panel .thumbs button:focus-visible{outline-color:var(--cyan)}
+@media(max-width:640px){
+  .media-switch{min-height:54px;padding-inline:16px 50px;gap:16px}
+  .media-switch button{font-size:13px;gap:5px}
+  #gallery-panel{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 16px 18px}
+  #gallery-panel .zoom-image{width:min(100%,38dvh);justify-self:center}
+  .frame-caption{font-size:13px;margin-bottom:10px}
+  #gallery-panel .thumbs{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+}
+@media(min-width:500px) and (max-height:550px){
+  #gallery-panel{grid-template-columns:1fr 1fr;gap:20px;padding-block:10px}
+  #gallery-panel .zoom-image{width:min(100%,calc((93dvh - 144px) * 8 / 9));max-height:none;justify-self:end}
+  #gallery-panel .gallery-picker{width:min(100%,calc((93dvh - 186px) * 4 / 3))}
+  #gallery-panel .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .frame-caption{font-size:13px;margin-bottom:9px}
+}
 .detail-content{padding:20px 28px 26px}
 .detail-content h2{font:680 24px/1.5 var(--display);margin:12px 0 8px}
 .detail-content p{margin-top:10px;white-space:pre-line;color:var(--gray);font-size:14px;line-height:1.85}
@@ -356,6 +389,8 @@ dialog[open]{animation:appear .18s var(--ease)}
 .pager span{font:12px var(--mono);color:var(--quiet)}
 dialog.lightbox{width:min(1250px,96vw)}
 .lightbox .inside{background:var(--stage)}
+.original-image{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:4px;color:white;background:#0b1016c9;border:1px solid #ffffff29;border-radius:18px;padding:0 12px;height:34px;font-size:13px}
+.original-image:hover{color:var(--mint)}
 .lightbox img{margin:auto;max-height:calc(90dvh - 60px);width:100%;object-fit:contain;cursor:zoom-out}
 @media(width > 1180px){
   .collection.grid:has(.card:is(:nth-child(3),:nth-child(4n+5)):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}

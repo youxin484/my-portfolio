@@ -27,7 +27,7 @@
 - Jamie 角色 Mod 使用 [Nexus Mods 发布页](https://www.nexusmods.com/drunkengoddessreflux/mods/64) 的合成演示图，保存为 `assets/covers/jamie-mod.webp`。以后换成实机截图时，更新 `cover` 并移除 `coverLabel`。
 - ktv-pipeline 和 song-mms-aligner 使用 16∶9 管线架构与声学对齐示意图。两者均提供开源代码和 [B 站对齐成片](https://space.bilibili.com/3747573389070018) 链接，song-mms-aligner 还提供 HuggingFace 权重。
 - 3895 使用 Unity PlayMode 的实机截图。起始房间为封面，详情图集按起始房间、冰面机关、祭坛、精英守卫、通关的顺序展示。五张图均为 960×540 无损 WebP。
-- [Blender 三渲二管线](https://my-portfolio-chh.pages.dev/?category=game-3d#w-2026-12-blender-eevee-next) 使用 EEVEE Next 动作测试中铃的 65 mm 霓虹人像首帧（`Z02_belle_portrait_B.png`），裁剪为 16∶9。角色来自 miHoYo《绝区零》，模型由观海子制作，仅展示非商业渲染成果。
+- [Blender 三渲二管线](https://my-portfolio-chh.pages.dev/?category=game-3d#w-2026-12-blender-eevee-next) 保留铃的 16∶9 霓虹人像封面。18 秒无声演示按 35 mm 全身、65 mm 近景依次展示安比、铃和星见雅，左侧为棚拍光，右侧为霓虹夜景。图集保留六张 65 mm 人像的原始构图，每张为 1440×1620 WebP。画面均来自 Blender EEVEE Next 动作基准测试。角色来自 miHoYo《绝区零》，模型由观海子制作，仅展示非商业渲染成果。
 
 ## 添加作品
 
@@ -84,7 +84,8 @@
 | `featuredSummary` | 只在精选区使用的摘要。留空则使用 `description`。 |
 | `tools`、`tags` | 两者都参与搜索。技术项目在 `tools` 填完整技术栈，在 `tags` 填 4 个精简标签供窄卡片使用。卡片最多显示 5 项，详情页保留全部工具。 |
 | `github`、`demo`、`links` | 可选的 HTTP(S) 完整网址。`links` 可自定义多个按钮，窄屏文案可填 `shortLabel`。重复地址自动合并。无地址时不生成按钮。 |
-| `content`、`images` | 详情正文和可放大的截图。未填截图时使用封面。 |
+| `content`、`images` | 详情正文和可放大的截图。仅图文作品未填截图时使用封面。 |
+| `gallery` | 图片路径数组，也可写成 `[{ src: "assets/covers/example.webp", caption: "安比 · 棚拍光" }]`。优先于 `images`，与本地 `videoUrl` 一起配置时，详情提供「演示视频 / 渲染图集」切换。 |
 | 视频来源 | MP4 填 `videoUrl`，Bilibili 填 `bvid`，YouTube 填 `youtubeId`。未发布时省略来源字段，详情展示可放大的封面或图集。 |
 | `duration`、`poster` | 可选。时长角标和 MP4 海报，未填海报时使用封面。 |
 | `coverLabel` | 可选的封面角标，如“合成演示”。卡片、详情和大图只在展示这张封面时显示角标。 |
@@ -105,7 +106,7 @@ python -m http.server 8080 --bind 127.0.0.1
 
 打开 [本地首页](http://127.0.0.1:8080/) 或 [技术项目](http://127.0.0.1:8080/?tab=tech#works)。输入关键词会同步更新全部分类的计数。空格分隔的多个词需要全部匹配。搜索中或非全部分类下隐藏精选，清空条件后恢复。
 
-按 `/` 聚焦搜索，按 `Esc` 清空搜索或关闭当前弹窗。详情和大图可用左右方向键切换。主题和视图偏好分别使用 `portfolio.theme.v1` 和 `portfolio.view.v1`，禁用浏览器存储时仍可使用。
+按 `/` 聚焦搜索，按 `Esc` 清空搜索或关闭当前弹窗。左右方向键在详情中切换作品，在媒体切换按钮上切换视频和图集，在渲染图缩略图或大图中切换图片。切到图集会暂停播放，返回时保留进度和此前的播放状态。主题和视图偏好分别使用 `portfolio.theme.v1` 和 `portfolio.view.v1`，禁用浏览器存储时仍可使用。
 
 ## 发布
 

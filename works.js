@@ -25,6 +25,7 @@ window.PORTFOLIO_CONFIG = {
 // 以 -diagram.webp 结尾的临时封面会显示“管线示意图”，换成实机帧时使用普通文件名。
 // 外链可写 github、demo 两个 URL，或 links: [{ label: "项目主页", url: "https://…" }]。
 // coverLabel 可选，指定封面角标。可在卡片、详情和大图中标明合成演示。
+// gallery 可填图片路径或带 src、caption 的对象。与本地 videoUrl 同时填写时，可在详情中切换。
 window.PORTFOLIO_WORKS = [
   {
     "id": "2026-12-demons-shot-jamie",
@@ -188,6 +189,17 @@ window.PORTFOLIO_WORKS = [
     "description": "面向二次元风格的高还原实时三渲二管线，实现 Face SDF、LightMap、Ramp LUT 与多格式动作批量渲染。",
     "date": "2026-12",
     "cover": "assets/covers/blender-eevee-next.webp",
+    "videoType": "mp4",
+    "videoUrl": "assets/videos/blender-eevee-next.mp4",
+    "duration": "00:18",
+    "gallery": [
+      { "src": "assets/covers/eevee-anby-studio.webp", "caption": "安比 · 棚拍光" },
+      { "src": "assets/covers/eevee-belle-studio.webp", "caption": "铃 · 棚拍光" },
+      { "src": "assets/covers/eevee-miyabi-studio.webp", "caption": "星见雅 · 棚拍光" },
+      { "src": "assets/covers/eevee-anby-neon.webp", "caption": "安比 · 霓虹夜景" },
+      { "src": "assets/covers/eevee-belle-neon.webp", "caption": "铃 · 霓虹夜景" },
+      { "src": "assets/covers/eevee-miyabi-neon.webp", "caption": "星见雅 · 霓虹夜景" }
+    ],
     "tags": [
       "Blender",
       "EEVEE",
@@ -201,7 +213,7 @@ window.PORTFOLIO_WORKS = [
       "Face SDF",
       "Python"
     ],
-    "content": "在 Blender 4.2 EEVEE Next 下实现 Face SDF、4 通道 LightMap、8 行 Ramp LUT、MatCap、屏幕空间深度边缘光与自适应反面挤出描边\n\n支持 .vmd / .fbx / Pose JSON 等动作数据自动绑定与双光照预设（棚拍 / 霓虹夜景）\n\n完成 1080p 24fps 864 帧多角色动作基准测试与防闪烁验证",
+    "content": "18 秒无声演示依次展示安比、铃和星见雅的全身与近景动作。左侧为棚拍光，右侧为霓虹夜景，两侧机位与动作同步。\n\n在 Blender 4.2 EEVEE Next 下实现 Face SDF、4 通道 LightMap、8 行 Ramp LUT、MatCap、屏幕空间深度边缘光与自适应反面挤出描边\n\n支持 .vmd / .fbx / Pose JSON 等动作数据自动绑定与双光照预设（棚拍 / 霓虹夜景）\n\n完成 1080p 24fps 864 帧多角色动作基准测试与防闪烁验证",
     "links": []
   },
   {

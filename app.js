@@ -63,14 +63,17 @@
     const tags = array(raw.tags);
     const tools = array(raw.tools || raw.techStack);
     const playable = Boolean(raw.videoUrl || raw.youtubeId || raw.bvid);
+    const images = array(raw.gallery || raw.images)
+      .map(item => typeof item === 'string' ? { src: item } : item)
+      .filter(item => item.src);
     const haystack = [
       raw.title, raw.description, raw.featuredSummary, raw.content, raw.date, labels.get(category),
-      ...tags, ...tools
+      ...tags, ...tools, ...images.map(item => item.caption)
     ].join(' ').toLowerCase();
     return {
       ...raw, category, tags, tools, haystack,
       id: String(raw.id || `work-${index + 1}`),
-      images: array(raw.images), links: projectLinks(raw),
+      images, links: projectLinks(raw),
       playable, isVideo: category === 'video' || raw.type === 'video' || playable
     };
   }
@@ -295,7 +298,7 @@
     catch { return null; }
   }
   const workHash = work => '#w-' + encodeURIComponent(work.id);
-  const frames = work => work.images.length ? work.images : array([work.cover]);
+  const frames = work => work.images.length ? work.images : work.cover ? [{ src: work.cover }] : [];
   const wrap = (index, length) => (index + length) % length;
   const media = $('.media', detail);
 
@@ -312,9 +315,10 @@
     </div>`;
   }
   function showMovie(work, loadEmbed = false) {
+    const player = $('#movie-panel', media) || media;
     const embed = videoEmbed(work);
     if (embed && (loadEmbed || !work.videoUrl)) {
-      media.innerHTML = `<iframe src="${escape(embed)}" title="${escape(work.title)}"
+      player.innerHTML = `<iframe src="${escape(embed)}" title="${escape(work.title)}"
         allowfullscreen allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     } else if (work.videoUrl) {
       const video = document.createElement('video');
@@ -324,57 +328,114 @@
       video.setAttribute('aria-label', work.title);
       if (work.poster || work.cover) video.poster = work.poster || work.cover;
       video.addEventListener('error', () => {
-        if (video.isConnected) media.innerHTML = poster(work, true);
+        if (video.isConnected) player.innerHTML = poster(work, true);
       });
       video.src = work.videoUrl;
-      media.replaceChildren(video);
+      player.replaceChildren(video);
     } else {
-      media.innerHTML = poster(work);
+      player.innerHTML = poster(work);
     }
   }
   function clearMedia() {
     const video = $('video', media);
-    if (video) video.pause();
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
     media.replaceChildren();
   }
-  function showGallery(work) {
+  function showMedia(work) {
+    if (!work.playable) return showGallery(work);
+    if (!work.videoUrl || !work.images.length) return showMovie(work);
+
+    media.innerHTML = `<div class="media-switch" role="group" aria-label="作品媒体">
+      <button aria-controls="movie-panel" aria-pressed="true">${icon('Film', 16)}演示视频</button>
+      <button aria-controls="gallery-panel" aria-pressed="false">${icon('LayoutGrid', 15)}渲染图集 <span>${work.images.length}</span></button>
+    </div>
+    <div id="movie-panel"></div>
+    <div id="gallery-panel" hidden></div>`;
+    const movie = $('#movie-panel', media);
+    const gallery = $('#gallery-panel', media);
+    const buttons = $$('.media-switch button', media);
+    let resume = false;
+    showMovie(work);
+
+    // 保留同一播放器和选中的静帧，首次切到图集时才请求图片。
+    function selectPanel(button) {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      const viewImages = button.getAttribute('aria-controls') === gallery.id;
+      const video = $('video', movie);
+      if (viewImages) {
+        if (video) {
+          resume = !video.paused || (video.autoplay && !video.played.length);
+          video.autoplay = false;
+          video.pause();
+        }
+        if ($('iframe', movie)) movie.replaceChildren();
+        if (!gallery.childElementCount) showGallery(work, gallery);
+      }
+      movie.hidden = viewImages;
+      gallery.hidden = !viewImages;
+      buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
+      if (!viewImages) {
+        if (!movie.childElementCount) showMovie(work, true);
+        else if (resume && video) video.play().catch(() => { /* 保留原生播放控件。 */ });
+      }
+    }
+    buttons.forEach(btn => btn.addEventListener('click', () => selectPanel(btn)));
+  }
+  function showGallery(work, panel = media) {
     const images = frames(work);
     if (!images.length) return;
-    const thumbs = images.map((src, i) =>
-      `<button data-frame="${i}" aria-label="查看图片 ${i + 1}"><img src="${escape(src)}" alt=""></button>`);
-    media.innerHTML = `<button class="zoom-image" aria-label="查看大图"><img alt=""><span class="cover-label"></span>${icon('Maximize2', 18)}</button>
-      ${images.length > 1 ? `<div class="thumbs">${thumbs.join('')}</div>` : ''}`;
+    const thumbs = images.map(({src, caption}, i) =>
+      `<button data-frame="${i}" aria-label="查看图片 ${i + 1} ${escape(caption)}"><img src="${escape(src)}" alt=""></button>`);
+    const captioned = images.some(item => item.caption);
+    panel.innerHTML = `<button class="zoom-image" aria-label="查看大图"><img alt=""><span class="cover-label"></span>${icon('Maximize2', 18)}</button>
+      <div class="gallery-picker">
+        ${captioned ? '<div class="frame-caption" aria-live="polite"><strong></strong><span></span></div>' : ''}
+        ${images.length > 1 ? `<div class="thumbs">${thumbs.join('')}</div>` : ''}
+      </div>`;
     setFrame(0);
   }
   function setFrame(index) {
     const images = frames(current);
     imageIndex = wrap(index, images.length);
-    const src = images[imageIndex];
+    const {src, caption} = images[imageIndex];
+    const position = `${imageIndex + 1} / ${images.length}`;
     function displayFrame(container) {
       const image = $('img', container);
       image.src = src;
-      image.alt = current.title + ' ' + (imageIndex + 1);
+      image.alt = caption || current.title + ' ' + (imageIndex + 1);
       $('.cover-label', container).textContent = src === current.cover ? current.coverLabel || '' : '';
     }
     displayFrame($('.zoom-image', media));
+    const label = $('.frame-caption', media);
+    if (label) {
+      $('strong', label).textContent = caption || '';
+      $('span', label).textContent = position;
+    }
     $$('[data-frame]', media).forEach(btn => {
       btn.setAttribute('aria-pressed', String(Number(btn.dataset.frame) === imageIndex));
     });
     if (lightbox.open) {
       displayFrame(lightbox);
+      const original = $('.original-image', lightbox);
+      original.hidden = !current.gallery?.length;
+      if (!original.hidden) original.href = src;
+      else original.removeAttribute('href');
       $('.pager', lightbox).hidden = images.length < 2;
-      $('.pager span', lightbox).textContent = `${imageIndex + 1} / ${images.length}`;
+      $('.pager span', lightbox).textContent = caption ? `${caption}　${position}` : position;
     }
   }
 
   function showDetail(work) {
     current = work;
     clearMedia();
-    if (work.playable) showMovie(work);
-    else showGallery(work);
+    showMedia(work);
     const paragraphs = [work.description, ...(work.content || '').split(/\n\s*\n/)]
       .filter(Boolean).map(t => `<p>${escape(t)}</p>`).join('');
-    const stack = work.tools.length ? `<div class="tools"><strong>${work.isVideo ? '创作工具' : '技术栈'}</strong>${chips(work.tools)}</div>` : '';
+    const stack = work.tools.length ? `<div class="tools"><strong>${technical.has(work.category) ? '技术栈' : '创作工具'}</strong>${chips(work.tools)}</div>` : '';
     $('.detail-content', detail).innerHTML = `
       <div class="detail-meta">
         <span>${labels.get(work.category)}</span>
@@ -470,7 +531,15 @@
       dialog.addEventListener('keydown', e => {
         if (e.target.closest('video, input') || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
         e.preventDefault();
-        step(e.key === 'ArrowRight' ? 1 : -1);
+        const direction = e.key === 'ArrowRight' ? 1 : -1;
+        if (e.target.closest('.media-switch')) {
+          const button = $('.media-switch button[aria-pressed=false]', media);
+          button.focus();
+          button.click();
+        } else if (e.target.closest('#gallery-panel')) {
+          setFrame(imageIndex + direction);
+          if (e.target.closest('[data-frame]')) $('[data-frame][aria-pressed=true]', media).focus();
+        } else step(direction);
       });
     });
     detail.addEventListener('click', e => {
